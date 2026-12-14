@@ -221,3 +221,38 @@ a.lm-btn, a.lm-btn-ghost, .qz-barra__marca, a.qz-fila__titulo { text-decoration:
 
 /* Pregunta sin explicación (anterior a la 1.1.0): aviso al docente para devolverla */
 .qz-cita--falta { border-left: 3px dashed var(--lm-ink-2); }
+
+/* ---- Tablero de los Cinco Mundos ---- */
+/* El camino: casillas en retícula, en orden de lectura. El color del área va en el filete superior. */
+.qz-camino {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .4rem;
+}
+.qz-casilla {
+  --c: var(--lm-rule);
+  position: relative; min-height: 4.6rem; padding: .45rem .5rem .4rem;
+  border: 1px solid var(--lm-rule); border-top: 6px solid var(--c); background: var(--lm-paper);
+  display: flex; flex-direction: column; gap: .2rem; font-size: .82rem; line-height: 1.2;
+}
+.qz-casilla[data-mundo="0"] { --c: var(--lm-fisico); }
+.qz-casilla[data-mundo="1"] { --c: var(--lm-social); }
+.qz-casilla[data-mundo="2"] { --c: var(--lm-emocional); }
+.qz-casilla[data-mundo="3"] { --c: var(--lm-mental); }
+.qz-casilla[data-mundo="4"] { --c: var(--lm-interior); }
+.qz-casilla[data-especial="social"] { --c: var(--lm-social); border-width: 2px; border-top-width: 6px; border-color: var(--c); }
+.qz-casilla[data-especial="interior"] { --c: var(--lm-interior); border-width: 2px; border-top-width: 6px; border-color: var(--c); }
+.qz-casilla[data-tipo="start"], .qz-casilla[data-tipo="goal"] { --c: var(--lm-ink); border-color: var(--lm-ink); }
+.qz-casilla__num { font-family: var(--lm-mono, monospace); font-size: .72rem; color: var(--lm-ink-2); }
+.qz-casilla__nombre { font-weight: 700; color: var(--lm-ink); overflow-wrap: anywhere; }
+.qz-casilla__fichas { display: flex; flex-wrap: wrap; gap: .2rem; margin-top: auto; }
+.qz-ficha {
+  display: inline-grid; place-items: center; min-width: 1.7rem; height: 1.7rem; padding: 0 .25rem;
+  background: var(--lm-ink); color: var(--lm-paper); font-weight: 700; font-size: .72rem; letter-spacing: .02em;
+}
+.qz-ficha[data-propia="true"] { outline: 3px solid var(--lm-ink); outline-offset: 2px; background: var(--lm-paper); color: var(--lm-ink); }
+.qz-fichas .qz-propio th, .qz-fichas .qz-propio td { font-weight: 700; }
+.qz-fichas th .qz-ficha { margin-right: .4rem; }
+.qz-resultado-tablero { font-weight: 700; font-size: 1.1rem; padding: .8rem 1rem; border: 2px solid var(--lm-ink); margin: 1rem 0; }
+.qz-modos { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.qz-modo { display: flex; gap: .6rem; align-items: flex-start; cursor: pointer; }
+.qz-modo input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; }

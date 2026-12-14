@@ -22,11 +22,11 @@ def _banco(client, docente, m, cuantas, equipo=0):
 
 
 def _turno(client, h, acierto=True, confianza="high"):
-    t = client.post("/api/board/turn", headers=h)
+    t = client.post("/api/game/board/turn", headers=h)
     assert t.status_code == 200, t.text
     turno = t.json()["board"]["me"]["turn"]
     assert "correct_option_index" not in turno["question"]          # la respuesta no sale antes de tiempo
-    r = client.post("/api/board/turn/answer", json={"turn_id": turno["id"], "selected_index": 1 if acierto else 0,
+    r = client.post("/api/game/board/turn/answer", json={"turn_id": turno["id"], "selected_index": 1 if acierto else 0,
                                                      "confidence": confianza}, headers=h)
     assert r.status_code == 200, r.text
     return r.json()
@@ -48,8 +48,8 @@ def test_crear_tablero_y_permisos(client, docente, otra_docente, crear_partida):
     url = f"/api/teacher/proposals/{m['partida']['id']}/board"
     h = m["equipos"][0]["headers"]
     assert client.get(url, headers=docente).json() == {"board": None}
-    assert client.get("/api/board", headers=h).json() == {"board": None}
-    assert client.post("/api/board/turn", headers=h).status_code == 404
+    assert client.get("/api/game/board", headers=h).json() == {"board": None}
+    assert client.post("/api/game/board/turn", headers=h).status_code == 404
     assert client.post(url, json={"advance": 4}, headers=docente).status_code == 422
     assert client.post(url, json={"mode": "otro"}, headers=docente).status_code == 422
     assert client.post(url, json={}, headers=otra_docente).status_code == 404
@@ -61,7 +61,7 @@ def test_crear_tablero_y_permisos(client, docente, otra_docente, crear_partida):
     assert [p["team_name"] for p in b["pieces"]] == ["Rayos", "Truenos"] and all(p["position"] == 0 for p in b["pieces"])
     assert {c["area"] for c in b["cells"] if c["type"] == "area"} == {"Deportes", "Salud"}
     assert client.post(url, json={}, headers=docente).status_code == 409             # uno por partida
-    visto = client.get("/api/board", headers=h).json()["board"]
+    visto = client.get("/api/game/board", headers=h).json()["board"]
     assert visto["me"]["turns_left"] == 2 and visto["me"]["turn"] is None
     assert client.delete(url, headers=docente).status_code == 204
     assert client.get(url, headers=docente).json() == {"board": None}
@@ -75,23 +75,23 @@ def test_turnos_avance_y_sesiones(client, docente, crear_partida):
     h = m["equipos"][1]["headers"]                    # juega Truenos con preguntas de Rayos
 
     # Empezar dos veces da el mismo turno (recargar no gasta turnos de más)
-    t1 = client.post("/api/board/turn", headers=h).json()["board"]["me"]
-    t2 = client.post("/api/board/turn", headers=h).json()["board"]["me"]
+    t1 = client.post("/api/game/board/turn", headers=h).json()["board"]["me"]
+    t2 = client.post("/api/game/board/turn", headers=h).json()["board"]["me"]
     assert t1["turn"]["id"] == t2["turn"]["id"] and t2["turns_left"] == 1
     assert t1["turn"]["question"]["author"] == "Rayos"
-    assert client.post("/api/board/turn/answer", json={"turn_id": t1["turn"]["id"], "selected_index": 5, "confidence": "high"}, headers=h).status_code == 422
-    assert client.post("/api/board/turn/answer", json={"turn_id": t1["turn"]["id"], "selected_index": 1}, headers=h).status_code == 422   # sin semáforo
+    assert client.post("/api/game/board/turn/answer", json={"turn_id": t1["turn"]["id"], "selected_index": 5, "confidence": "high"}, headers=h).status_code == 422
+    assert client.post("/api/game/board/turn/answer", json={"turn_id": t1["turn"]["id"], "selected_index": 1}, headers=h).status_code == 422   # sin semáforo
     otro = m["equipos"][0]["headers"]
-    assert client.post("/api/board/turn/answer", json={"turn_id": t1["turn"]["id"], "selected_index": 1, "confidence": "high"}, headers=otro).status_code == 404
+    assert client.post("/api/game/board/turn/answer", json={"turn_id": t1["turn"]["id"], "selected_index": 1, "confidence": "high"}, headers=otro).status_code == 404
 
-    r = client.post("/api/board/turn/answer", json={"turn_id": t1["turn"]["id"], "selected_index": 1, "confidence": "medium"}, headers=h).json()
+    r = client.post("/api/game/board/turn/answer", json={"turn_id": t1["turn"]["id"], "selected_index": 1, "confidence": "medium"}, headers=h).json()
     assert (r["correct"], r["advanced"], r["compass_points"], r["board"]["me"]["position"]) == (True, 2, 6, 2)
-    assert client.post("/api/board/turn/answer", json={"turn_id": t1["turn"]["id"], "selected_index": 1, "confidence": "high"}, headers=h).status_code == 409
+    assert client.post("/api/game/board/turn/answer", json={"turn_id": t1["turn"]["id"], "selected_index": 1, "confidence": "high"}, headers=h).status_code == 409
 
     # Al fallar se queda donde está; nunca retrocede
     r = _turno(client, h, acierto=False, confianza="medium")
     assert (r["correct"], r["advanced"], r["board"]["me"]["position"], r["board"]["me"]["turns_left"]) == (False, 0, 2, 0)
-    assert client.post("/api/board/turn", headers=h).status_code == 409             # sin turnos en esta sesión
+    assert client.post("/api/game/board/turn", headers=h).status_code == 409             # sin turnos en esta sesión
 
     # Nueva sesión: vuelven los turnos
     b = client.post(f"/api/teacher/proposals/{pid}/board/session", headers=docente).json()["board"]
@@ -109,7 +109,7 @@ def test_carrera_termina_al_llegar_el_primero(client, docente, crear_partida):
     assert posiciones == [3, 6, 9, 10]                                               # no se pasa de la meta
     b = client.get(f"/api/teacher/proposals/{pid}/board", headers=docente).json()["board"]
     assert (b["finished"], b["result"], b["winner"]) == (True, "winner", "Truenos")
-    assert client.post("/api/board/turn", headers=m["equipos"][0]["headers"]).status_code == 409
+    assert client.post("/api/game/board/turn", headers=m["equipos"][0]["headers"]).status_code == 409
 
 
 def test_cooperativo_gana_o_pierde_la_clase(client, docente, crear_partida):
@@ -123,7 +123,7 @@ def test_cooperativo_gana_o_pierde_la_clase(client, docente, crear_partida):
     for _ in range(3):
         _turno(client, rayos, confianza="medium")
     assert client.get(url, headers=docente).json()["board"]["finished"] is False     # Rayos se queda en la 9 sin turnos
-    assert client.post("/api/board/turn", headers=rayos).status_code == 409
+    assert client.post("/api/game/board/turn", headers=rayos).status_code == 409
     for _ in range(3):
         _turno(client, truenos, acierto=False, confianza="medium")
     b = client.get(url, headers=docente).json()["board"]
@@ -173,12 +173,12 @@ def test_fichas_de_ayuda(client, docente, crear_partida):
     assert [d["team_name"] for d in detras] == ["Truenos"]
     turno = r["board"]["me"]["turn"]["id"]
     # Con la ayuda pendiente no se empieza otro turno: se devuelve el mismo
-    assert client.post("/api/board/turn", headers=rayos).json()["board"]["me"]["turn"]["id"] == turno
-    assert client.post("/api/board/help", json={"turn_id": turno, "team_id": 99999}, headers=rayos).status_code == 422
-    b = client.post("/api/board/help", json={"turn_id": turno, "team_id": m["equipos"][1]["id"]}, headers=rayos).json()["board"]
+    assert client.post("/api/game/board/turn", headers=rayos).json()["board"]["me"]["turn"]["id"] == turno
+    assert client.post("/api/game/board/help", json={"turn_id": turno, "team_id": 99999}, headers=rayos).status_code == 422
+    b = client.post("/api/game/board/help", json={"turn_id": turno, "team_id": m["equipos"][1]["id"]}, headers=rayos).json()["board"]
     pos = {p["team_name"]: p["position"] for p in b["pieces"]}
     assert pos == {"Rayos": 5, "Truenos": 1} and b["me"]["help_tokens"] == 0 and b["me"]["turn"] is None
-    assert client.post("/api/board/help", json={"turn_id": turno, "team_id": None}, headers=rayos).status_code == 409
+    assert client.post("/api/game/board/help", json={"turn_id": turno, "team_id": None}, headers=rayos).status_code == 409
 
 
 def test_equipo_nuevo_y_pregunta_retirada(client, docente, crear_partida):

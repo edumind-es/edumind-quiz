@@ -265,7 +265,8 @@ tablero, marcador) pasan al modo **EDUmind-Alumno**. Las del docente siguen en L
 | **1** | Piel EDUmind-Alumno, rondas renovadas (4.1-4.8), Brújula y autoría | 1.1.0 |
 | **2** | Valorar preguntas (4.9), con resumen para el equipo autor y el docente | 1.2.0 |
 | **3** | Comodines (4.10) y tiempo opcional (4.11) | 1.3.0 |
-| **4** | Tablero asíncrono en tablets (5.1-5.5) | 1.4.0 |
+| **4a** | Tablero asíncrono en tablets (5.1-5.5): camino, turnos por sesión, carrera y cooperativo, casillas de Ayuda y Pausa, fichas de ayuda | 1.4.0 |
+| **4b** | Casillas de Duelo, Rebote y Explica en asíncrono (5.4-5.5) | 1.4.x |
 | **5** | Tablero en directo en la PDI y pulsadores (5.6, 6) | 1.5.0 |
 
 Cada fase se cierra como en la auditoría: pruebas del servidor, recorrido en navegador,

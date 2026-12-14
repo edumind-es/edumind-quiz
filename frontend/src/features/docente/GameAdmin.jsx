@@ -7,6 +7,7 @@ import { Aviso, BotonConfirmar, Cargando, NombreEditable } from '../../component
 import Revision from './Revision';
 import Datos from './Datos';
 import HojasEquipo from './HojasEquipo';
+import TableroDocente from './TableroDocente';
 import Valoraciones from '../../components/Valoraciones';
 
 // Todo lo de una partida: revisión de preguntas, áreas, equipos con su PIN y ajustes.
@@ -69,19 +70,23 @@ export default function GameAdmin() {
                     <ValoracionesDocente partidaId={partida.id} />
                 </Seccion>
 
-                <Seccion num="03" titulo={t('areas.titulo')} id="sec-areas">
+                <Seccion num="03" titulo={t('tablero.titulo')} id="sec-tablero">
+                    <TableroDocente partida={partida} />
+                </Seccion>
+
+                <Seccion num="04" titulo={t('areas.titulo')} id="sec-areas">
                     <Areas partida={partida} hacer={hacer} />
                 </Seccion>
 
-                <Seccion num="04" titulo={t('equipos.titulo')} id="sec-equipos">
+                <Seccion num="05" titulo={t('equipos.titulo')} id="sec-equipos">
                     <Equipos partida={partida} hacer={hacer} />
                 </Seccion>
 
-                <Seccion num="05" titulo={t('datos.titulo')} id="sec-datos">
+                <Seccion num="06" titulo={t('datos.titulo')} id="sec-datos">
                     <Datos partida={partida} alCambiar={recargar} />
                 </Seccion>
 
-                <Seccion num="06" titulo={t('ajustes.titulo')} id="sec-ajustes">
+                <Seccion num="07" titulo={t('ajustes.titulo')} id="sec-ajustes">
                     <Ajustes partida={partida} hacer={hacer} alBorrar={() => navigate('/teacher/dashboard')} setError={setError} />
                 </Seccion>
             </div>

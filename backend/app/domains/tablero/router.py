@@ -84,6 +84,7 @@ def _turno_publico(tablero: Board, turno: BoardTurn, ficha: BoardPiece, db: Sess
     datos = {
         "id": turno.id,
         "answered": turno.answered_at is not None,
+        "start_position": turno.start_position,
         "question": {
             "text": q.text,
             "options": textos_de_opciones(q.options_json),
@@ -211,7 +212,7 @@ def _tablero_del_equipo(equipo: Team) -> Board:
 
 # ================= EQUIPO ================= #
 
-@router.get("/board")
+@router.get("/game/board")
 def board_for_team(team: Team = Depends(require_team), db: Session = Depends(get_db)):
     tablero = _tablero_de(team.proposal)
     estado = _estado(tablero, db, team) if tablero else None
@@ -219,7 +220,7 @@ def board_for_team(team: Team = Depends(require_team), db: Session = Depends(get
     return {"board": estado}
 
 
-@router.post("/board/turn")
+@router.post("/game/board/turn")
 def start_turn(team: Team = Depends(require_team), db: Session = Depends(get_db)):
     """Empieza un turno (o devuelve el que el equipo tenga a medias)."""
     tablero = _tablero_del_equipo(team)
@@ -242,7 +243,7 @@ def start_turn(team: Team = Depends(require_team), db: Session = Depends(get_db)
     return {"board": _guardar_estado(tablero, db, team)}
 
 
-@router.post("/board/turn/answer")
+@router.post("/game/board/turn/answer")
 def answer_turn(datos: BoardAnswerIn, team: Team = Depends(require_team), db: Session = Depends(get_db)):
     tablero = _tablero_del_equipo(team)
     turno = next((t for t in tablero.turns if t.id == datos.turn_id and t.team_id == team.id), None)
@@ -292,7 +293,7 @@ def answer_turn(datos: BoardAnswerIn, team: Team = Depends(require_team), db: Se
     }
 
 
-@router.post("/board/help")
+@router.post("/game/board/help")
 def give_help(datos: BoardHelpIn, team: Team = Depends(require_team), db: Session = Depends(get_db)):
     """Casilla de Ayuda: regalar una ficha a un equipo que va por detrás (los dos avanzan 1) o seguir."""
     tablero = _tablero_del_equipo(team)

@@ -18,6 +18,7 @@ import TeamLogin from './features/equipo/TeamLogin';
 import TeamHome from './features/equipo/TeamHome';
 import RoundPlay from './features/equipo/RoundPlay';
 import TeamScoreboard from './features/equipo/TeamScoreboard';
+import BoardPlay from './features/equipo/BoardPlay';
 import Navbar from './components/Navbar';
 import AvisoConexion from './components/AvisoConexion';
 import EDUmindFooter from './components/EDUmindFooter';
@@ -94,6 +95,7 @@ export default function App() {
                 <Route path="/team" element={<SoloEquipo><TeamHome /></SoloEquipo>} />
                 <Route path="/team/game" element={<SoloEquipo><RoundPlay /></SoloEquipo>} />
                 <Route path="/team/scoreboard" element={<SoloEquipo><TeamScoreboard /></SoloEquipo>} />
+                <Route path="/team/board" element={<SoloEquipo><BoardPlay /></SoloEquipo>} />
 
                 {/* Rutas anteriores a la 0.4.0 y direcciones desconocidas */}
                 <Route path="/student/dashboard" element={<Navigate to="/team" replace />} />

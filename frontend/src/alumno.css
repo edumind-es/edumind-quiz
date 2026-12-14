@@ -254,3 +254,24 @@
 /* Movimiento reducido: preferencia del sistema o botón de la barra */
 @media (prefers-reduced-motion: reduce) { .qz-app--alumno * { transition: none !important; animation: none !important; } }
 [data-movimiento="reducido"] .qz-app--alumno * { transition: none !important; animation: none !important; transform: none !important; }
+
+/* ---- Tablero (equipo): mismo camino, con el lenguaje del alumnado ---- */
+.qz-app--alumno .qz-camino { grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: .5rem; }
+.qz-app--alumno .qz-casilla { border-radius: 12px; background: var(--ea-card); box-shadow: var(--ea-sombra); min-height: 5rem; }
+.qz-app--alumno .qz-ficha { border-radius: 999px; }
+.qz-app--alumno .qz-resultado-tablero { border-radius: 14px; background: var(--ea-card); }
+.ea-tablero-avance { font-weight: 700; margin: .3rem 0; }
+.ea-tablero-ficha { font-weight: 700; color: var(--lm-ink); border-left: 5px solid var(--lm-social); padding-left: .6rem; }
+.ea-ayuda { border: 2px solid var(--lm-social); border-radius: 14px; padding: 1rem 1.2rem; margin: 1.2rem 0; background: var(--ea-card); }
+.ea-ayuda legend { font-weight: 700; padding: 0 .4rem; }
+
+/* Pausa: un círculo que crece al tomar aire y se encoge al soltarlo (4 s cada fase) */
+.ea-respira { display: grid; place-items: center; height: 12rem; margin: 1.2rem 0; }
+.ea-respira span {
+  width: 5rem; height: 5rem; border-radius: 50%; background: color-mix(in srgb, var(--lm-interior) 35%, #fff);
+  border: 3px solid var(--lm-interior); transition: transform 4s ease-in-out;
+}
+.ea-respira[data-fase="inspirad"] span { transform: scale(2); }
+.ea-respira[data-fase="espirad"] span { transform: scale(1); }
+.ea-respira__texto { font-size: 1.3rem; font-weight: 700; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .ea-respira span { transition: none; } }

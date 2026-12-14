@@ -5,7 +5,7 @@ publiccodeYmlVersion: "0.4"
 name: EDUmind Quiz
 url: "https://github.com/edumind-es/edumind-quiz"
 landingURL: "https://quiz.edumind.es"
-softwareVersion: "1.3.0"
+softwareVersion: "1.4.0"
 releaseDate: "2026-12-14"
 
 platforms:
