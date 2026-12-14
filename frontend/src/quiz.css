@@ -1,0 +1,223 @@
+/* ==========================================================================
+   EDUmind Quiz — hoja propia sobre el Sistema Lámina (public/vendor/lamina-v1.css,
+   que no se edita). Solo tokens --lm-*: papel, tinta y filete. Sin sombras ni
+   degradados. Prefijo .qz-* para no chocar con nada.
+   ========================================================================== */
+
+html, body { background: var(--lm-paper); color: var(--lm-ink); }
+body { margin: 0; font-family: var(--lm-body); }
+
+.qz-app { min-height: 100vh; display: flex; flex-direction: column; }
+.qz-app > main { flex: 1; }
+.qz-pagina { padding-bottom: 3rem; }
+
+a { color: var(--lm-mental-text); }
+:focus-visible { outline: 2px solid var(--lm-focus); outline-offset: 2px; }
+
+/* ---------- Barra superior: tinta sobre papel, reglada ---------- */
+.qz-barra {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .55rem clamp(1rem, 4vw, 2.2rem);
+  border-bottom: 2px solid var(--lm-rule-strong);
+  background: var(--lm-paper);
+}
+.qz-barra__marca { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--lm-ink);
+  font-family: var(--lm-display); font-weight: 800; font-size: 1.05rem; letter-spacing: -.01em; }
+.qz-barra__marca img { height: 34px; width: auto; }
+.qz-barra__lado { display: flex; align-items: center; gap: .9rem; font-size: .9rem; color: var(--lm-ink-2); }
+
+/* ---------- Cabecera de página ---------- */
+.qz-cabecera { padding: 1.8rem 0 1.2rem; border-bottom: 1px solid var(--lm-rule); margin-bottom: 1.6rem; }
+.qz-cabecera .lm-display { font-size: clamp(1.9rem, 4.5vw, 2.9rem); }
+.qz-miga { font-family: var(--lm-mono); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 .6rem; }
+.qz-miga a { color: var(--lm-ink-2); }
+
+.qz-seccion { margin-top: 2.4rem; }
+.qz-texto { color: var(--lm-ink-2); max-width: 62ch; margin: 0 0 1rem; }
+.qz-cargando { font-family: var(--lm-mono); font-size: .8rem; color: var(--lm-ink-2); padding: 2rem 0; }
+.qz-vacio { border: 1px dashed var(--lm-rule); padding: 1.1rem; color: var(--lm-ink-2); font-size: .95rem; }
+
+/* ---------- Formularios ---------- */
+.qz-form { display: grid; gap: 1rem; max-width: 640px; }
+.qz-campos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.qz-ayuda { font-size: .8rem; color: var(--lm-ink-2); margin: .3rem 0 0; }
+.qz-enlinea { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.qz-enlinea .lm-input { width: auto; flex: 1 1 14rem; }
+.qz-acciones { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.qz-mini { padding: .4rem .7rem; font-size: .8rem; }
+.lm-btn:disabled, .lm-btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
+.lm-textarea { min-height: 5.5rem; resize: vertical; }
+
+.qz-peligro { color: var(--lm-fisico-text); border-color: var(--lm-fisico-text); }
+.qz-peligro:hover { color: var(--lm-fisico-text); border-color: var(--lm-fisico-text); background: var(--lm-paper-2); }
+.qz-btn-peligro { background: var(--lm-fisico-deep); }
+.qz-confirmar { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.qz-confirmar__texto { font-size: .9rem; font-weight: 600; }
+
+details.qz-desplegable { border-top: 1px solid var(--lm-rule); border-bottom: 1px solid var(--lm-rule); margin-top: 1rem; }
+details.qz-desplegable > summary { cursor: pointer; padding: .7rem 0; font-weight: 600; }
+details.qz-desplegable[open] { padding-bottom: 1.2rem; }
+
+.qz-aviso { margin: 0 0 1rem; }
+.qz-aviso--aviso { border-left-color: var(--lm-mental); }
+.qz-aviso--aviso .lm-flag { color: var(--lm-mental-text); border-color: var(--lm-mental-text); }
+
+/* ---------- Filas regladas con acciones ---------- */
+.qz-filas { border-top: 2px solid var(--lm-rule-strong); list-style: none; margin: 0; padding: 0; }
+.qz-fila { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between;
+  padding: .8rem 0; border-bottom: 1px solid var(--lm-rule); }
+.qz-fila__titulo { font-family: var(--lm-display); font-weight: 700; font-size: 1.1rem; color: var(--lm-ink); text-decoration: none; }
+a.qz-fila__titulo:hover { text-decoration: underline; }
+.qz-dato { font-family: var(--lm-mono); font-size: .74rem; color: var(--lm-ink-2); }
+.qz-datos { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.qz-marca { font-family: var(--lm-mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase;
+  border: 1.5px solid currentColor; padding: .15rem .45rem; white-space: nowrap; }
+.qz-marca--pending   { color: var(--lm-social-text); }
+.qz-marca--validated { color: var(--lm-emocional-text); }
+.qz-marca--returned  { color: var(--lm-fisico-text); }
+.qz-marca--rejected  { color: var(--lm-ink-2); }
+.qz-marca--lista     { color: var(--lm-emocional-text); }
+.qz-marca--falta     { color: var(--lm-social-text); }
+
+.qz-pin { font-family: var(--lm-mono); font-size: 1.15rem; font-weight: 600; letter-spacing: .18em; }
+
+/* Barra de avance: filete que se rellena */
+.qz-avance { height: 8px; background: var(--lm-paper-2); border: 1px solid var(--lm-rule); min-width: 120px; flex: 1; }
+.qz-avance > i { display: block; height: 100%; background: var(--lm-emocional); }
+
+/* Filtros: el activo invierte tinta y papel */
+.qz-filtros { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--lm-rule-strong); width: fit-content; margin-bottom: 1rem; }
+.qz-filtros button { font-family: var(--lm-mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .04em;
+  background: transparent; color: var(--lm-ink); border: none; border-right: 1px solid var(--lm-rule-strong); padding: .5rem .8rem; cursor: pointer; }
+.qz-filtros button:last-child { border-right: none; }
+.qz-filtros button[aria-pressed="true"] { background: var(--lm-ink); color: var(--lm-paper); }
+
+/* ---------- Pregunta (revisión y lista del equipo) ---------- */
+.qz-pregunta { border-top: 2px solid var(--lm-rule-strong); padding: .9rem 0 1.4rem; }
+.qz-pregunta__cab { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+.qz-pregunta h3 { font-family: var(--lm-display); font-weight: 700; font-size: 1.15rem; margin: 0 0 .7rem; }
+.qz-opciones { list-style: none; margin: 0 0 .8rem; padding: 0; border-top: 1px solid var(--lm-rule); }
+.qz-opciones li { display: flex; gap: .7rem; padding: .45rem 0; border-bottom: 1px solid var(--lm-rule); color: var(--lm-ink-2); }
+.qz-opciones li b { font-family: var(--lm-mono); color: var(--lm-ink); }
+.qz-opciones li.qz-correcta { color: var(--lm-ink); font-weight: 600; }
+.qz-opciones li.qz-correcta::after { content: attr(data-marca); margin-left: auto; font-family: var(--lm-mono); font-size: .68rem;
+  text-transform: uppercase; color: var(--lm-emocional-text); border: 1.5px solid var(--lm-emocional-text); padding: 0 .4rem; align-self: center; }
+.qz-cita { border-left: 3px solid var(--lm-mental); padding: .2rem 0 .2rem .8rem; color: var(--lm-ink-2); font-size: .92rem; margin: 0 0 .8rem; }
+.qz-cita--docente { border-left-color: var(--lm-fisico); }
+.qz-cita strong { display: block; font-family: var(--lm-mono); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: var(--lm-ink); }
+
+/* ---------- Pantallas de equipo (variante Alumno) ---------- */
+.lm-alumno .qz-tarjeta { background: var(--lm-paper-2); border: 1px solid var(--lm-rule); border-radius: 12px; padding: clamp(1rem, 3vw, 1.6rem); }
+.lm-alumno .qz-opcion-juego {
+  display: flex; gap: .9rem; align-items: center; width: 100%; text-align: left; min-height: 64px;
+  font-family: var(--lm-body); font-size: 1.15rem; color: var(--lm-ink);
+  background: var(--lm-paper-2); border: 2px solid var(--lm-rule); border-radius: 12px; padding: .9rem 1.1rem; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.lm-alumno .qz-opcion-juego b { font-family: var(--lm-display); font-size: 1.2rem; min-width: 1.4em; }
+.lm-alumno .qz-opcion-juego:hover:not(:disabled) { border-color: var(--lm-ink); }
+.lm-alumno .qz-opcion-juego[aria-pressed="true"] { background: var(--lm-ink); color: var(--lm-paper); border-color: var(--lm-ink); }
+.lm-alumno .qz-opcion-juego.qz-acierto { background: var(--lm-emocional); color: var(--lm-ink); border-color: var(--lm-emocional-deep); font-weight: 600; }
+.lm-alumno .qz-opcion-juego.qz-fallo { background: var(--lm-paper); border-color: var(--lm-fisico-deep); border-style: dashed; }
+.lm-alumno .qz-opcion-juego:disabled { cursor: default; }
+.qz-rejilla-opciones { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 1.4rem 0; }
+.qz-enunciado { font-family: var(--lm-display); font-weight: 700; font-size: clamp(1.5rem, 3.6vw, 2.3rem); line-height: 1.15; margin: .6rem 0 0; }
+.qz-resultado { font-family: var(--lm-display); font-weight: 800; font-size: clamp(3rem, 12vw, 6rem); line-height: 1; margin: .4rem 0; }
+.qz-marcar { flex: 0 0 auto; }
+.lm-alumno .qz-marcar[aria-pressed="true"] { background: var(--lm-emocional); color: var(--lm-ink); border-color: var(--lm-emocional-deep); font-weight: 600; }
+.qz-opcion-edit { display: flex; gap: .6rem; align-items: center; }
+.qz-opcion-edit .lm-input { flex: 1; }
+pre.qz-json { font-family: var(--lm-mono); font-size: .82rem; background: var(--lm-paper); border: 1px solid var(--lm-rule); padding: .8rem; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: .6rem 0; }
+
+/* ---------- Marcador para proyectar ---------- */
+.qz-marcador { min-height: 100vh; padding: 0 0 3rem; }
+.qz-marcador .lm-table { font-size: clamp(1.2rem, 2.6vw, 2.2rem); }
+.qz-marcador .lm-table th { font-size: clamp(.7rem, 1.1vw, .95rem); }
+.qz-marcador .lm-table td { padding: .7em .6em .7em 0; }
+.qz-marcador__puesto { font-family: var(--lm-display); font-weight: 800; color: var(--lm-social-text); width: 2.2em; }
+.qz-marcador__equipo { font-family: var(--lm-display); font-weight: 700; }
+.qz-propio td { background: var(--lm-paper-2); font-weight: 700; }
+
+/* ---------- Hojas de los equipos (solo al imprimir) ---------- */
+.qz-hojas-equipo { display: none; }
+@media print {
+  .qz-barra, footer, .lm-plate-top, .qz-no-imprimir { display: none !important; }
+  html, body { background: #fff; color: #000; }
+  /* Al imprimir las hojas, sale solo eso: una hoja por equipo */
+  body.qz-imprimiendo-hojas > *:not(.qz-hojas-equipo) { display: none !important; }
+  body.qz-imprimiendo-hojas .qz-hojas-equipo { display: block; }
+  .qz-hoja { break-after: page; font-family: var(--lm-body, system-ui), sans-serif; font-size: 12pt; line-height: 1.45; color: #000; }
+  .qz-hoja:last-child { break-after: auto; }
+  .qz-hoja__cab { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 2px solid #000; padding-bottom: .4rem;
+    font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; }
+  .qz-hoja__equipo { font-family: var(--lm-display, Georgia), serif; font-size: 26pt; margin: 1.2rem 0 .8rem; }
+  .qz-hoja__pin { border: 2px solid #000; padding: .9rem 1.2rem; margin-bottom: 1.2rem; }
+  .qz-hoja__etiqueta { display: block; font-size: 10pt; text-transform: uppercase; letter-spacing: .08em; }
+  .qz-hoja__cifras { display: block; font-family: var(--lm-mono, monospace); font-size: 34pt; font-weight: 700; letter-spacing: .18em; }
+  .qz-hoja__nota { display: block; font-size: 10pt; }
+  .qz-hoja h2 { font-size: 13pt; margin: 1.1rem 0 .4rem; border-bottom: 1px solid #000; padding-bottom: .2rem; }
+  .qz-hoja ol, .qz-hoja ul { margin: 0; padding-left: 1.5rem; list-style: decimal; }
+  .qz-hoja ul { list-style: disc; }
+  .qz-hoja li { margin: .25rem 0; }
+  .qz-hoja__areas li { font-weight: 700; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Texto solo para lectores de pantalla */
+.qz-solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.qz-h2 { font-family: var(--lm-display); font-weight: 700; font-size: 1.4rem; letter-spacing: -.01em; margin: 0 0 .6rem; }
+.qz-pregunta h3, .qz-fila__titulo { font-weight: 700; }
+
+/* ---------- Portada ---------- */
+.qz-portada { padding: 2.4rem 0 1.8rem; border-bottom: 1px solid var(--lm-rule); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+.qz-entradas { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--lm-rule-strong); }
+.qz-entrada { display: grid; grid-template-columns: auto 1fr auto; gap: 1.2rem; align-items: baseline; width: 100%; text-align: left;
+  background: transparent; border: none; border-bottom: 1px solid var(--lm-rule); padding: 1.1rem 0; cursor: pointer; color: var(--lm-ink); font: inherit; }
+.qz-entrada:hover .qz-entrada__titulo { text-decoration: underline; }
+.qz-entrada__titulo { display: block; font-family: var(--lm-display); font-weight: 700; font-size: 1.35rem; letter-spacing: -.01em; }
+.qz-entrada__texto { display: block; margin-top: .25rem; font-size: .95rem; color: var(--lm-ink-2); max-width: 52ch; }
+.qz-grupo { border: none; padding: 0; margin: 0; }
+.qz-idioma .lm-select { width: auto; }
+.qz-sin-conexion { margin: 0; padding: .5rem clamp(1rem, 4vw, 2.2rem); background: var(--lm-ink); color: var(--lm-paper); font-size: .9rem; font-weight: 600; }
+
+/* ---------- Partida Express (para proyectar) ---------- */
+.qz-express__enunciado { font-size: clamp(1.8rem, 4.4vw, 3.4rem); margin: 1rem 0 1.4rem; }
+.qz-express__opciones { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--lm-rule-strong); }
+.qz-express__opciones li { display: flex; gap: 1.2rem; align-items: baseline; padding: .7em 0; border-bottom: 1px solid var(--lm-rule); font-size: clamp(1.3rem, 2.8vw, 2.2rem); }
+.qz-express__opciones li b { font-family: var(--lm-display); font-weight: 800; color: var(--lm-social-text); min-width: 1.2em; }
+.qz-express__opciones li.qz-express__correcta { background: var(--lm-ink); color: var(--lm-paper); padding-left: .6em; font-weight: 700; }
+.qz-express__opciones li.qz-express__correcta b { color: var(--lm-paper); }
+.qz-express__solucion { font-family: var(--lm-display); font-weight: 800; font-size: clamp(1.4rem, 3vw, 2.2rem); margin: 1.2rem 0 .4rem; }
+.qz-express__equipo { font-size: 1.15rem; padding: .8rem 1.2rem; }
+.qz-express__equipo[aria-pressed="true"] { background: var(--lm-ink); color: var(--lm-paper); border-color: var(--lm-ink); }
+
+/* ---------- Accesibilidad ---------- */
+.qz-saltar { position: absolute; left: .5rem; top: -4rem; z-index: 20; background: var(--lm-ink); color: var(--lm-paper); padding: .6rem 1rem; font-weight: 600; }
+.qz-saltar:focus { top: .5rem; }
+main:focus { outline: none; }
+/* Objetivos táctiles: mínimo 24 px (WCAG 2.2) en lo más pequeño; 44 px en lo principal */
+.lm-btn, .lm-btn-ghost { min-height: 44px; }
+.qz-mini { min-height: 32px; }
+.qz-filtros button { min-height: 40px; }
+/* Contraste de lo que no es texto (WCAG 1.4.11, mínimo 3:1), medido por cálculo:
+   el filete claro del sistema (1,5:1) no basta para el borde de un campo o de un botón. */
+.lm-input, .lm-select, .lm-textarea, .lm-btn-ghost, .qz-avance, .lm-alumno .qz-opcion-juego { border-color: var(--lm-ink-2); }
+.qz-peligro { border-color: var(--lm-fisico-text); }
+.lm-input::placeholder, .lm-textarea::placeholder { color: var(--lm-ink-2); opacity: 1; font-style: italic; }
+.qz-avance > i { background: var(--lm-emocional-deep); }
+[data-lm-theme="noche"] .qz-avance > i { background: var(--lm-emocional-text); }
+/* Los enlaces se distinguen por el subrayado, no solo por el color (WCAG 1.4.1) */
+a { text-decoration: underline; text-underline-offset: .15em; }
+a.lm-btn, a.lm-btn-ghost, .qz-barra__marca, a.qz-fila__titulo { text-decoration: none; }
+/* Barra superior en pantallas estrechas: el nombre se oculta a la vista (sigue para lectores de pantalla) */
+@media (max-width: 600px) {
+  .qz-barra { gap: .5rem; padding-left: .8rem; padding-right: .8rem; }
+  .qz-barra__marca span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .qz-barra__lado { gap: .5rem; min-width: 0; }
+  .qz-barra__lado > span, .qz-barra__lado > a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 7.5rem; }
+  .qz-idioma .lm-select { max-width: 7.5rem; }
+}
+
+/* Pregunta sin explicación (anterior a la 1.1.0): aviso al docente para devolverla */
+.qz-cita--falta { border-left: 3px dashed var(--lm-ink-2); }

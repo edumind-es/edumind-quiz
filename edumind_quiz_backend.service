@@ -1,0 +1,25 @@
+# Ejemplo de servicio systemd para instalar EDUmind Quiz SIN Docker.
+# Guía paso a paso: docs/INSTALACION.md («Sin Docker»).
+# Cambia /opt/edumind_quiz y el usuario «quiz» por los tuyos.
+[Unit]
+Description=EDUmind Quiz
+After=network.target
+
+[Service]
+User=quiz
+Group=quiz
+WorkingDirectory=/opt/edumind_quiz/backend
+# La base de datos, las copias y la clave secreta se guardan aquí
+Environment="DATA_DIR=/var/lib/edumind_quiz"
+# Solo escucha en la propia máquina: el acceso desde fuera pasa por el proxy (nginx, Caddy)
+ExecStart=/opt/edumind_quiz/backend/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8003 --no-access-log --proxy-headers
+Restart=always
+# Endurecimiento
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/edumind_quiz
+
+[Install]
+WantedBy=multi-user.target

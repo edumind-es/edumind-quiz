@@ -1,0 +1,15 @@
+{
+  "name": "EDUmind Quiz",
+  "short_name": "Quiz",
+  "description": "El alumnado escribe las preguntas por equipos, el docente las revisa y después se juega.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e9e6dd",
+  "theme_color": "#e9e6dd",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

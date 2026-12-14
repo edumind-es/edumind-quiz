@@ -1,63 +1,43 @@
-# Dependencies
+# Dependencias
 node_modules/
-# `vendor/` es para dependencias de PHP/Composer. Los recursos que la
-# aplicación sirve desde frontend/public/vendor sí se versionan: index.html
-# los carga, y sin ellos la aplicación se ve sin estilos.
-vendor/
-!frontend/public/vendor/
 venv/
 .venv/
 __pycache__/
 *.py[cod]
 
-# Builds and generated output
+# Builds y generado
 dist/
 build/
 .next/
 out/
 coverage/
-htmlcov/
-playwright-report/
-test-results/
-.pytest_cache/
-.ruff_cache/
 *.tsbuildinfo
 
-# Local configuration and secrets
+# Datos, backups y logs
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-*
+*.sql
+*.sql.gz
+backups/
+backup/
+logs/
+*.log
+
+# Secretos
 .env
 .env.*
 !.env.example
 *.pem
 *.key
-*.crt
-*.p12
-*.local
 
-# Runtime data, user content and backups
-/data/
-/apps/api/data/
-uploads/
-static/uploads/
-backend/static/uploads/
-backups/
-backup/
-*.sqlite
-*.sqlite-*
-*.db
-*.sql
-*.sql.gz
-*.log
-
-# Local/editor state
+# Editor / OS
 .DS_Store
 .idea/
 .vscode/
-.local/
-.build/
-run/
 
-# Deployment-local files
-*.service
-*.conf
-*.bak
-*.new
+# Token de sesión que genera el script de pruebas del backend
+token.json
+backend/token.json

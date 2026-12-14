@@ -1,37 +1,32 @@
 # Código de conducta
 
-## Nuestro compromiso
+Este proyecto existe para que el alumnado aprenda. Quien participa en él —con una
+incidencia, una traducción, una línea de código o un comentario— se compromete a tratar
+a los demás como se trataría en un buen claustro.
 
-EDUmind es un proyecto educativo. Quien participa aquí —programando, probando, traduciendo, documentando o simplemente contando cómo le funciona en su aula— merece un trato respetuoso, con independencia de su edad, experiencia técnica, discapacidad, aspecto, identidad de género, nacionalidad, lengua, religión u orientación sexual.
+## Lo que se espera
 
-Nos comprometemos a que participar sea una experiencia libre de acoso para todo el mundo.
+- Respeto a las personas, sea cual sea su experiencia, su lengua, su origen, su edad, su
+  género, su orientación, su capacidad o su forma de enseñar.
+- Críticas a las ideas y al código, no a quien los propone, y con razones.
+- Paciencia con quien empieza: muchas personas llegan aquí sin formación técnica.
+- Cuidado con los datos: nunca se publican nombres, imágenes ni información de alumnado,
+  de familias o de compañeros, ni siquiera para ilustrar un fallo.
 
-## Qué se espera
+## Lo que no se acepta
 
-- Lenguaje acogedor. Mucha gente que se acerca aquí es docente, no programadora: no des por supuesto nada.
-- Aceptar la crítica técnica sobre el código sin tomarla como crítica personal.
-- Explicar el *porqué* de una decisión, no solo el *qué*.
-- Dar por hecha la buena intención de quien pregunta.
+- Insultos, burlas, descalificaciones o comentarios de índole sexual.
+- Acoso, en público o en privado.
+- Publicar datos personales de otra persona sin su permiso.
+- Usar el proyecto para promocionar productos o para fines ajenos a él.
 
-## Qué no se tolera
+## Si algo va mal
 
-- Comentarios ofensivos sobre las características personales de nadie.
-- Acoso, público o privado; insultos; ataques personales o políticos.
-- Publicar información privada de terceros sin permiso.
-- **Publicar datos reales de alumnado** —nombres, fotos, notas, listas de clase— en issues, PRs, capturas de pantalla o ficheros de prueba. Esto se retira de inmediato y sin deliberación previa.
+Escribe a **contacto@edumind.es**. Se leerá con discreción y se responderá. Quien
+mantiene el proyecto puede editar o retirar aportaciones que incumplan este código y,
+si se repite, cerrar la participación a quien lo incumpla.
 
-## Ámbito
+## Alcance
 
-Se aplica en todos los espacios del proyecto (repositorio, issues, PRs, discusiones) y cuando alguien representa al proyecto en público.
-
-## Cómo avisar
-
-Escribe a **contacto@edumind.es**. Los avisos se revisan y responden de forma confidencial. Quien informa nunca queda expuesto.
-
-## Consecuencias
-
-Según la gravedad: advertencia, retirada del contenido, bloqueo temporal o expulsión permanente del proyecto. Los datos personales de alumnado se retiran antes de cualquier otra consideración.
-
-## Atribución
-
-Adaptado del [Contributor Covenant](https://www.contributor-covenant.org), versión 2.1, con añadidos propios sobre protección de datos del alumnado.
+Se aplica en el repositorio, en sus incidencias y debates, y en cualquier espacio donde
+alguien actúe en nombre del proyecto.

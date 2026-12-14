@@ -1,34 +1,63 @@
 # EDUmind Quiz
 
 Quiz educativo del ecosistema EDUmind en el que **el alumnado escribe las preguntas**:
-por equipos, proponen preguntas de opción múltiple por áreas; el docente las aprueba,
-devuelve o rechaza; y cuando cada área alcanza el mínimo, el equipo juega respondiendo
-preguntas al azar con corrección en el servidor. Backend FastAPI (Python) + frontend
-React (Vite).
+por equipos, proponen preguntas de opción múltiple por áreas; el docente las aprueba, las
+devuelve con un comentario o las rechaza; y cuando cada área alcanza el mínimo, los
+equipos juegan rondas corregidas en el servidor.
 
-App en producción: <https://quiz.edumind.es> · Versión: 0.2.0 (ver [CHANGELOG.md](CHANGELOG.md))
+> Formular una buena pregunta exige más comprensión que contestarla.
 
-Este repositorio es una release pública saneada para revisión de código,
-reutilización educativa y auditoría. No incluye secretos, base de datos ni
-configuración de despliegue (ver `OPEN_SOURCE_RELEASE.md`).
+**Privacidad primero:** no pide ningún dato del alumnado, no usa analítica y no carga nada
+de terceros. **En tu servidor:** se instala con una orden y los datos se quedan en el
+centro. **Software libre:** AGPL-3.0-or-later o EUPL-1.2.
+
+Versión del código: 1.3.0 · [Cambios](CHANGELOG.md) · [Instalar](docs/INSTALACION.md) ·
+[Decisiones](DECISIONES.md) · [Privacidad](PRIVACY.md) · [Colaborar](CONTRIBUTING.md)
+
+Instancia del autor: <https://quiz.edumind.es> (puede ir por detrás de este repositorio).
+Backend FastAPI (Python) + frontend React (Vite). Este repositorio no contiene secretos,
+bases de datos ni configuración de ningún servidor.
 
 ## Qué hace, qué guarda y con qué se comunica
 
 **Tres papeles.**
-- *Docente*: entra con usuario y contraseña, crea un aula, una «partida» (con sus áreas
-  y el mínimo de preguntas por área) y los equipos, cada uno con un PIN de 4 cifras.
-- *Equipo*: entra con el PIN. Escribe preguntas de 4 opciones marcando la correcta y
-  una explicación opcional, y ve el estado de cada propuesta (pendiente, aprobada,
-  devuelta con comentario, rechazada).
-- *Partida*: cuando todas las áreas tienen el mínimo de preguntas aprobadas, el equipo
-  juega. El navegador nunca recibe la respuesta correcta antes de contestar: el servidor
-  la comprueba (`POST /api/game/answer/{id}`) y devuelve acierto, opción correcta y
-  explicación.
+- *Docente*: entra con usuario y contraseña. Desde su panel crea aulas y, en cada aula,
+  partidas: define las áreas, el mínimo de preguntas por área, cuántas opciones lleva cada
+  pregunta y cuántas preguntas tiene una ronda. Crea los equipos (cada uno con un PIN de
+  6 cifras, que puede imprimir o regenerar) y revisa lo que escriben: aprueba, devuelve
+  con un comentario o rechaza. Puede archivar o borrar una partida.
+- *Equipo*: entra con el PIN. Escribe preguntas marcando la respuesta correcta y una
+  explicación opcional, ve el estado de cada una y corrige las devueltas.
+- *Partida*: cuando todas las áreas llegan al mínimo de preguntas aprobadas, cada equipo
+  juega **rondas** en su dispositivo: N preguntas sin repetir, preferentemente escritas
+  por otros equipos. El navegador recibe solo el texto de las respuestas, nunca cuál es
+  la correcta: el servidor corrige cada pregunta una sola vez y guarda el resultado. El
+  docente proyecta el marcador.
+
+**Partida Express, sin servidor.** Desde la portada, cualquiera puede cargar o escribir un
+banco de preguntas y jugar proyectando, sin cuenta: todo ocurre en la pestaña y nada se
+envía a ningún sitio.
+
+**Funciona con mala conexión.** La app se instala y abre sin red; lo que un equipo está
+escribiendo se guarda en su navegador y, si no hay conexión al enviarlo, sale solo cuando
+vuelve.
+
+**Cinco idiomas.** Castellano, galego e inglés; catalán y euskera incluidos y marcados
+«en revisión» hasta que los lea una persona hablante
+([docs/TRADUCCIONES.md](docs/TRADUCCIONES.md)).
+
+**Los datos son de quien los crea.** El docente puede descargar una partida o toda su
+cuenta en un formato abierto ([docs/FORMATO_DE_INTERCAMBIO.md](docs/FORMATO_DE_INTERCAMBIO.md)),
+importar un banco de preguntas de otro centro, cambiar su contraseña y borrar su cuenta
+con todo lo que contiene. Las partidas que no se archivan **se borran solas a fin de
+curso** (31 de agosto por defecto). El servidor hace una copia de seguridad diaria
+([docs/COPIAS_DE_SEGURIDAD.md](docs/COPIAS_DE_SEGURIDAD.md)).
 
 **Qué guarda el servidor (SQLite, en el servidor de quien despliega la app):** usuarios
 docentes (nombre de usuario, contraseña cifrada con bcrypt y correo opcional), aulas,
 partidas, áreas, equipos (nombre y PIN), preguntas propuestas con su historial de
-revisión y las preguntas aprobadas. No se piden nombres de alumnado.
+revisión, las preguntas aprobadas y las rondas jugadas (qué respondió cada equipo y si
+acertó). No se piden nombres de alumnado.
 
 **Qué guarda el navegador (`localStorage`):** el token de sesión y el nombre de usuario
 o de equipo, hasta pulsar «Salir».
@@ -40,7 +69,28 @@ del pie abren páginas externas solo al pulsarlos. Detalle en [PRIVACY.md](PRIVA
 **Acceso a la API:** todas las rutas de datos exigen un token JWT y distinguen docente
 (solo sus aulas y partidas) de equipo (solo sus propuestas y su partida). El PIN viaja en
 el cuerpo de la petición, no en la URL. El registro de docentes está **cerrado por
-defecto** (`ALLOW_TEACHER_REGISTRATION=false`).
+defecto** (`ALLOW_TEACHER_REGISTRATION=false`) y crea siempre cuentas de docente. Tras 20
+intentos fallidos de PIN o de contraseña desde una misma IP en 5 minutos, el servidor
+bloquea nuevos intentos hasta que pase ese tiempo. El backend **no arranca** sin una
+`SECRET_KEY` propia de al menos 32 caracteres. La sesión del docente dura 12 horas y la
+del equipo 8 (configurable); al caducar, la app vuelve a la pantalla de entrada con un aviso.
+
+## Instalarla en tu centro
+
+Un solo contenedor, un solo puerto y los datos en tu servidor:
+
+```bash
+docker compose up -d --build
+```
+
+```bash
+docker compose logs quiz
+```
+
+El registro muestra el código de la primera instalación; con él creas tu cuenta desde el
+navegador en `http://127.0.0.1:8080`. No hay que editar ningún fichero para probarla.
+Guía completa (red del centro, HTTPS con Caddy o nginx, sin Docker, actualizar, copias):
+**[docs/INSTALACION.md](docs/INSTALACION.md)**.
 
 ## Desarrollo
 
@@ -50,57 +100,96 @@ cd backend
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env   # y rellenar SECRET_KEY; ALLOW_TEACHER_REGISTRATION=true para crear la primera cuenta
-uvicorn main:app --reload --port 8003   # crea las tablas al arrancar
+uvicorn main:app --reload --port 8003   # crea o actualiza las tablas al arrancar (Alembic)
 python -m pytest -q                     # pruebas de la API
 
 # Frontend (en otra terminal)
 cd frontend
 npm ci
-npm run dev      # sirve en :5173; el proxy a /api se configura en vite.config.js si hace falta
+npm run dev      # sirve en :5173 y redirige /api al backend local (:8003)
 npm run build    # genera frontend/dist
 ```
 
-En producción el frontend compilado se sirve como estático y `/api` se redirige al
-backend (puerto 8003 en quiz.edumind.es).
+Si existe `frontend/dist`, el backend lo sirve él mismo: la app entera queda en un solo
+puerto (así funciona la imagen Docker). En quiz.edumind.es el frontend compilado lo sirve
+nginx y `/api` se redirige al backend (puerto 8003); las dos formas valen.
 
 ## Cómo modificarlo
 
-- **Número de opciones por pregunta**: `frontend/src/features/student-lobby/QuestionBuilder.jsx`
-  (`useState(['', '', '', ''])`) y el campo `num_options` de la partida
-  (`backend/app/domains/classroom/models.py`). Ahora mismo la interfaz fija cuatro.
-- **Mínimo de preguntas por área**: campo `min_questions` al crear la partida
-  (`POST /api/teacher/proposals`); por defecto 5.
-- **Áreas**: se crean por partida con `POST /api/teacher/areas`; no hay lista fija.
-- **Puntos por acierto**: `GameEngine.jsx` (`setScore(s => s + 10)`).
-- **Textos que ve el alumnado**: `TeamLogin.jsx`, `StudentDashboard.jsx`,
-  `QuestionBuilder.jsx` y `GameEngine.jsx`. Todo en español.
+- **Opciones por pregunta, mínimo por área y preguntas por ronda**: se eligen al crear cada
+  partida desde el panel. Sus límites (2-6, 1-50, 1-50) están en
+  `backend/app/domains/classroom/schemas.py`.
+- **Qué preguntas entran en una ronda**: `_elegir_preguntas` en
+  `backend/app/domains/quiz/router.py` (hoy: primero las de otros equipos, al azar).
+- **Cómo se ordena el marcador**: `_marcador`, en el mismo fichero (hoy: mejor porcentaje de aciertos).
+- **Textos de la interfaz**: todos en `frontend/src/i18n/` (un fichero por idioma). Para
+  añadir uno, copia `es.js`, tradúcelo, regístralo en `index.js` y pasa `npm run i18n`,
+  que comprueba que no falta ni sobra nada. Ver `docs/TRADUCCIONES.md`.
+- **Pantallas**: docente en `frontend/src/features/docente/`, equipos en
+  `frontend/src/features/equipo/`.
 - **Abrir o cerrar el registro de docentes**: `ALLOW_TEACHER_REGISTRATION` en `backend/.env`.
 - **Cambiar la base de datos**: `DATABASE_URL` en `backend/.env` (cualquier URL de SQLAlchemy).
-- **Aspecto**: `frontend/src/index.css` (variables) y `frontend/public/vendor/lamina-v1.css`
-  (sistema Lámina, no editar: se personaliza en la hoja propia).
+- **Cambiar una tabla**: edita el modelo y crea la migración con
+  `alembic revision --autogenerate -m "qué cambia"` desde `backend/`; se aplica sola al arrancar.
+- **Límites de texto** (nombres, enunciados, comentarios): `backend/app/core/texto.py`.
+- **Duración de las sesiones**: `ACCESS_TOKEN_EXPIRE_MINUTES` (docente) y
+  `TEAM_TOKEN_EXPIRE_MINUTES` (equipo) en `backend/.env`.
+- **Comprobar que el servicio responde**: `GET /api/health`.
+- **Quién responde de los datos y enlaces legales del pie**: `INSTANCE_NAME`,
+  `DATA_CONTROLLER`, `CONTACT_EMAIL`, `PRIVACY_URL` y `LEGAL_URL` en `backend/.env`.
+- **Cuándo caducan las partidas**: `PURGE_DAY` (día del año, `MM-DD`; `no` para que no caduquen).
+- **Copias de seguridad**: `BACKUP_KEEP` y `BACKUP_DIR`.
+- **Aspecto**: `frontend/src/quiz.css` (hoja propia, clases `.qz-*`) sobre
+  `frontend/public/vendor/lamina-v1.css` (Sistema Lámina, no editar). Docente en papel y
+  tinta; equipos con la variante `.lm-alumno`; marcador en tema nocturno.
 - **Tipografía**: `frontend/public/fonts/` + `@font-face` en `index.css`. Si no la quieres,
   borra ambos y la app usará la fuente del sistema.
 - **Servicios opcionales**: no hay ninguno; la app no usa analítica ni servicios externos.
 
-Aún no existe interfaz para crear aula, partida, áreas y equipos: se hace contra la API
-(por ejemplo desde `http://localhost:8003/docs`). El panel del docente lee la partida
-con id 1 (`activeProposalId` en `TeacherDashboard.jsx`).
+## Prueba de extremo a extremo
+
+`e2e/flujo.cjs` recorre en un navegador real todo el uso: el docente crea aula, partida,
+área y equipos; un equipo escribe y corrige preguntas; el docente revisa; otro equipo
+juega una ronda; se proyecta el marcador. No es una dependencia del proyecto: necesita
+[Playwright](https://playwright.dev) instalado aparte y la app arrancada con el registro
+de docentes abierto y una base vacía (o, contra una instalación recién hecha, con
+`CODIGO=` y el código de instalación).
+
+```bash
+PW=/ruta/a/node_modules/playwright BASE=http://127.0.0.1:5173 API=http://127.0.0.1:8003 \
+  CAPTURAS=/tmp/capturas node e2e/flujo.cjs
+```
 
 ## Hecho con IA
 
 Este recurso se ha desarrollado con vibe coding con asistencia de IA (Claude Code y
 ChatGPT). Lo que ha comprobado el autor:
 
-- Las 6 pruebas automáticas del backend (`backend/tests/`) pasan en local y en la CI de
-  GitHub en cada PR: rutas bajo `/api` sin doble prefijo, token obligatorio, separación
-  docente/equipo, PIN en el cuerpo, registro cerrado por defecto y flujo completo
-  proponer → aprobar → jugar con corrección en el servidor.
-- El frontend compila (`npm run build`) en la CI; el lint sigue siendo informativo por
-  deuda conocida (patrones `setState` en efectos).
-- Revisión de las licencias del material ajeno ([CREDITS.md](CREDITS.md)).
+- Las pruebas automáticas del backend (`backend/tests/`, 58 en la 1.0.0-rc.2) cubren acceso
+  y permisos, validación, migraciones, gestión del docente, revisión, partida por rondas,
+  envíos simultáneos, exportar e importar, cuenta, caducidad, copias de seguridad, servir
+  la app y primera instalación. Pasan dentro de la imagen Docker, con las versiones fijadas.
+- El frontend pasa el lint y compila (`npm run lint`, `npm run build`).
+- La prueba de extremo a extremo (`e2e/flujo.cjs`) pasó en Chromium contra el contenedor de la
+  1.0.0-rc.2, desde la primera instalación, sin errores de consola ni de red. Incluye
+  cambio de idioma, borrador recuperado, envío diferido sin conexión y apertura sin red.
+- En la 1.1.0 (servidor de desarrollo con Python 3.12, sin Docker): 62 pruebas del backend,
+  el flujo de extremo a extremo con el semáforo y la Brújula, y el analizador de accesibilidad
+  sin fallos en ninguna pantalla.
+- En la 1.2.0 (igual que la 1.1.0): 64 pruebas del backend, el flujo de extremo a extremo
+  con las valoraciones (en la ronda, en la sala del equipo autor y en el panel del docente)
+  y el analizador de accesibilidad sin fallos en 29 pantallas y estados.
+- En la 1.3.0 (igual que la 1.1.0): 69 pruebas del backend; el flujo de extremo a extremo
+  con la pista y los dos comodines; una prueba del reloj en el navegador (recargar no lo
+  reinicia, al acabarse envía lo elegido o deja la pregunta sin responder); las hojas de
+  los equipos impresas a PDF en gallego; y el analizador de accesibilidad sin fallos en
+  31 pantallas y estados.
+- Accesibilidad: contraste de todos los pares de color medido por cálculo, y el analizador
+  axe-core (`e2e/accesibilidad.cjs`, WCAG 2.0-2.2 A y AA) sin fallos en 24 pantallas y
+  estados. No sustituye a una prueba con personas que usen lector de pantalla.
+- Revisión de las licencias del material ajeno ([CREDITS.md](CREDITS.md)); el repositorio
+  cumple la especificación REUSE (licencia y autoría de cada archivo en `REUSE.toml`).
 - Revisión de todos los textos que ve el alumnado (en español, sin `alert()`).
-- Pasada de accesibilidad automática (axe-core con Playwright) sobre las pantallas
-  públicas compiladas.
 - No consta uso en aula con alumnado real: la base de datos de producción estaba vacía
   en la evaluación de 2026-09-25.
 

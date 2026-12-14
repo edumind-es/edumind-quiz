@@ -1,133 +1,83 @@
-import React, { useState, useEffect } from 'react';
-import api from '../../api';
+import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { Shield, ShieldAlert } from 'lucide-react';
+import useInstancia from '../../hooks/useInstancia';
+import { t, mensajeDeError } from '../../i18n';
+import { Aviso } from '../../components/ui';
 
 export default function TeacherRegister() {
-    const [privacyMode, setPrivacyMode] = useState('max'); // 'max' or 'recovery'
+    const [conCorreo, setConCorreo] = useState(false);   // false = solo usuario y contraseña
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
-    const [registroAbierto, setRegistroAbierto] = useState(null); // null = consultando
     const { registerTeacher } = useAuth();
-
-    // El servidor decide si admite altas (ALLOW_TEACHER_REGISTRATION); por defecto está cerrado
-    useEffect(() => {
-        api.get('/auth/register/status')
-            .then(r => setRegistroAbierto(Boolean(r.data?.open)))
-            .catch(() => setRegistroAbierto(false));
-    }, []);
     const navigate = useNavigate();
+    // El servidor decide si admite altas (ALLOW_TEACHER_REGISTRATION); por defecto está cerrado
+    const instancia = useInstancia();
+    const abierto = instancia?.registration_open === true;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErrorMsg('');
         try {
-            const emailPayload = privacyMode === 'recovery' ? email : null;
-            await registerTeacher(username, password, emailPayload);
+            await registerTeacher(username, password, conCorreo ? email : null);
             navigate('/teacher/dashboard');
         } catch (error) {
-            setErrorMsg(error.response?.data?.detail || 'No se pudo completar el registro');
+            setErrorMsg(mensajeDeError(error, 'registro.noCompletado'));
         }
     };
 
     return (
-        <div className="lm-page" data-lm-theme="noche" style={{ minHeight: 'calc(100vh - 64px)' }}>
+        <div className="lm-page qz-pagina">
             <div className="lm-wrap">
                 <div className="lm-plate-meta">
                     <span className="lm-fig">EDUmind · Quiz</span>
-                    <span>Fig. 03 — Registro docente</span>
+                    <span>{t('registro.fig')}</span>
                 </div>
                 <div style={{ maxWidth: '480px', padding: '2.2rem 0 3rem' }}>
-                    <p className="lm-kicker">Acceso · docente</p>
-                    <h1 className="lm-display" style={{ fontSize: 'clamp(2rem,5vw,3rem)' }}>Registro</h1>
-                    <p className="lm-tagline">Cuenta de docente. Solo se guarda tu nombre de usuario y la contraseña cifrada; el correo es opcional.</p>
+                    <p className="lm-kicker">{t('acceso.kicker')}</p>
+                    <h1 className="lm-display" style={{ fontSize: 'clamp(2rem,5vw,3rem)' }}>{t('registro.titulo')}</h1>
+                    <p className="lm-tagline" style={{ marginBottom: '1.2rem' }}>{t('registro.entrada')}</p>
 
-                    {registroAbierto === false && (
-                        <div className="lm-auto" role="status" style={{ marginBottom: '1.2rem' }}>
-                            <span className="lm-flag">cerrado</span>
-                            <span>El registro está cerrado en este servidor. Pide el alta a quien lo administra (en quiz.edumind.es, a <a href="mailto:contacto@edumind.es" style={{ color: 'var(--lm-mental-text)', textDecoration: 'underline' }}>contacto@edumind.es</a>).</span>
-                        </div>
+                    {instancia && !abierto && (
+                        <Aviso tipo="aviso">
+                            {t('registro.cerrado')}
+                            {instancia.contact && <> <a href={`mailto:${instancia.contact}`}>{instancia.contact}</a></>}
+                        </Aviso>
                     )}
 
-                    <p className="lm-sub">Nivel de privacidad</p>
-                    <div style={{ display: 'flex', gap: '.6rem' }}>
-                        <button
-                            type="button"
-                            className={privacyMode === 'max' ? 'lm-btn' : 'lm-btn-ghost'}
-                            style={{ flex: 1 }}
-                            onClick={() => setPrivacyMode('max')}
-                        >
-                            <Shield size={16} /> Máxima
-                        </button>
-                        <button
-                            type="button"
-                            className={privacyMode === 'recovery' ? 'lm-btn' : 'lm-btn-ghost'}
-                            style={{ flex: 1 }}
-                            onClick={() => setPrivacyMode('recovery')}
-                        >
-                            <ShieldAlert size={16} /> Con recuperación
-                        </button>
-                    </div>
-
-                    <div className="lm-auto" style={{ marginTop: '1.2rem' }}>
-                        <span className="lm-flag">{privacyMode === 'max' ? 'anonimato' : 'email'}</span>
-                        {privacyMode === 'max' ? (
-                            <span>Solo nombre de usuario y contraseña; no se pide ningún dato personal. <strong>Si olvidas la contraseña, la cuenta no se puede recuperar.</strong></span>
-                        ) : (
-                            <span>Se guarda tu correo solo para restablecer la contraseña. No se envía nada más.</span>
-                        )}
-                    </div>
-
-                    <form onSubmit={handleSubmit} style={{ marginTop: '1.4rem' }}>
-                        {errorMsg && (
-                            <div className="lm-auto" role="alert" style={{ marginBottom: '1rem' }}>
-                                <span className="lm-flag">error</span>{errorMsg}
-                            </div>
-                        )}
-
-                        <label className="lm-label" htmlFor="tr-user">Nombre de usuario (público)</label>
-                        <input
-                            id="tr-user"
-                            type="text"
-                            className="lm-input"
-                            value={username} onChange={e => setUsername(e.target.value)}
-                            required
-                        />
-
-                        {privacyMode === 'recovery' && (
-                            <div style={{ marginTop: '1rem' }}>
-                                <label className="lm-label" htmlFor="tr-email">Correo electrónico</label>
-                                <input
-                                    id="tr-email"
-                                    type="email"
-                                    className="lm-input"
-                                    value={email} onChange={e => setEmail(e.target.value)}
-                                    required
-                                />
-                            </div>
-                        )}
-
-                        <div style={{ marginTop: '1rem' }}>
-                            <label className="lm-label" htmlFor="tr-pass">Contraseña maestra</label>
-                            <input
-                                id="tr-pass"
-                                type="password"
-                                className="lm-input"
-                                value={password} onChange={e => setPassword(e.target.value)}
-                                required
-                            />
+                    <fieldset className="qz-grupo">
+                        <legend className="lm-sub">{t('registro.privacidad')}</legend>
+                        <div className="qz-filtros" style={{ width: '100%' }}>
+                            <button type="button" style={{ flex: 1 }} aria-pressed={!conCorreo} onClick={() => setConCorreo(false)}>{t('registro.maxima')}</button>
+                            <button type="button" style={{ flex: 1 }} aria-pressed={conCorreo} onClick={() => setConCorreo(true)}>{t('registro.conCorreo')}</button>
                         </div>
+                        <p className="qz-ayuda" aria-live="polite">{t(conCorreo ? 'registro.conCorreoTexto' : 'registro.maximaTexto')}</p>
+                    </fieldset>
 
-                        <button type="submit" className="lm-btn" style={{ width: '100%', marginTop: '1.6rem' }} disabled={registroAbierto !== true}>
-                            Crear cuenta →
-                        </button>
-
-                        <p style={{ marginTop: '1.2rem', fontSize: '.9rem', color: 'var(--lm-ink-2)' }}>
-                            ¿Ya tienes aula? <Link to="/teacher/login" style={{ color: 'var(--lm-mental-text)', textDecoration: 'underline' }}>Inicia sesión</Link>
-                        </p>
+                    <form onSubmit={handleSubmit} className="qz-form" style={{ marginTop: '1.4rem' }}>
+                        <Aviso>{errorMsg}</Aviso>
+                        <div>
+                            <label className="lm-label" htmlFor="tr-user">{t('instalar.usuario')}</label>
+                            <input id="tr-user" type="text" className="lm-input" autoComplete="username" minLength={3} maxLength={50} pattern="[\w.\-]+"
+                                aria-describedby="tr-user-ayuda" value={username} onChange={(e) => setUsername(e.target.value)} required />
+                            <p className="qz-ayuda" id="tr-user-ayuda">{t('instalar.usuarioAyuda')}</p>
+                        </div>
+                        {conCorreo && (
+                            <div>
+                                <label className="lm-label" htmlFor="tr-email">{t('registro.correo')}</label>
+                                <input id="tr-email" type="email" className="lm-input" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                            </div>
+                        )}
+                        <div>
+                            <label className="lm-label" htmlFor="tr-pass">{t('instalar.clave')}</label>
+                            <input id="tr-pass" type="password" className="lm-input" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)}
+                                minLength={8} aria-describedby="tr-pass-ayuda" required />
+                            <p id="tr-pass-ayuda" className="qz-ayuda">{t('cuenta.claveAyuda')}</p>
+                        </div>
+                        <button type="submit" className="lm-btn" style={{ width: '100%' }} disabled={!abierto}>{t('registro.crear')}</button>
+                        <p className="qz-ayuda">{t('registro.yaTienes')} <Link to="/teacher/login">{t('registro.entra')}</Link></p>
                     </form>
                 </div>
             </div>

@@ -16,4 +16,5 @@ class User(Base):
     hashed_password = Column(String)
     role = Column(String, default=UserRole.TEACHER)
     
-    classrooms = relationship("Classroom", back_populates="teacher")
+    # Borrar la cuenta borra todas sus aulas y lo que cuelga de ellas
+    classrooms = relationship("Classroom", back_populates="teacher", cascade="all, delete-orphan")

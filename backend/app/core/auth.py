@@ -5,11 +5,10 @@ ninguna debe fiarse de un id que llegue en la URL sin contrastarlo con el token.
 """
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import SECRET_KEY, ALGORITHM
+from app.core.security import decode_access_token, TokenNoValido
 from app.domains.auth.models import User
 from app.domains.team.models import Team
 
@@ -25,8 +24,8 @@ _no_autorizado = HTTPException(
 def decode_token(token: str = Depends(oauth2_scheme)) -> dict:
     """Devuelve el contenido del JWT o 401 si no es válido."""
     try:
-        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except JWTError:
+        return decode_access_token(token)
+    except TokenNoValido:
         raise _no_autorizado
 
 
@@ -47,4 +46,6 @@ def require_team(payload: dict = Depends(decode_token), db: Session = Depends(ge
     team = db.query(Team).filter(Team.id == payload.get("team_id")).first()
     if not team:
         raise _no_autorizado
+    if team.proposal.archived:
+        raise HTTPException(status_code=403, detail="Esta partida está archivada.")
     return team

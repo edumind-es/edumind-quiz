@@ -1,49 +1,98 @@
-# Corre la misma tanda que se corre en local: no hay dos verdades sobre si el
-# proyecto está bien.
-#
-# NO despliega. El despliegue es siempre una decisión manual.
-name: Pruebas
+# Integración continua: se ejecuta en cada push y en cada pull request.
+name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
-  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  frontend:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Instalar dependencias
-        run: npm ci || npm install
-      - name: Lint (informativo, deuda conocida — ver issue)
-        continue-on-error: true
-        run: npm run lint
-      - name: Compilar
-        run: npm run build
   backend:
+    name: Backend · pruebas
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
           cache: pip
-      - name: Instalar dependencias
-        run: pip install -r requirements-dev.txt
-      - name: Comprobar que el paquete importa sin errores
-        run: python -m compileall -q app main.py
-      - name: Pruebas
-        run: python -m pytest -q
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  frontend:
+    name: Frontend · lint y compilación
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run i18n
+      - run: npm run build
+
+  contenedor:
+    name: Contenedor · construir y arrancar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir y arrancar con docker compose
+        run: docker compose up -d --build
+      - name: Esperar a que responda
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8080/api/health && exit 0
+            sleep 1
+          done
+          docker compose logs quiz
+          exit 1
+      - name: Sirve la app, pide la primera instalación y no corre como root
+        run: |
+          curl -sf http://127.0.0.1:8080/ | grep -q '<div id="root">'
+          curl -sf http://127.0.0.1:8080/api/instance | grep -q '"needs_setup":true'
+          curl -sI http://127.0.0.1:8080/ | grep -qi "content-security-policy: default-src 'self'"
+          docker compose logs quiz | grep -q "Código de instalación"
+          test "$(docker compose exec -T quiz id -un)" = "quiz"
+      - if: always()
+        run: docker compose down -v
+
+  licencias:
+    name: Licencias · REUSE
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: fsfe/reuse-action@v5
+
+  # Aparte de las pruebas: una vulnerabilidad nueva en una dependencia pone este
+  # trabajo en rojo sin ocultar si el código funciona.
+  dependencias:
+    name: Dependencias · auditoría
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Backend (pip-audit)
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.txt
+      - name: Frontend (npm audit)
+        if: always()
+        working-directory: frontend
+        run: npm audit --audit-level=high

@@ -6,10 +6,26 @@ En `localStorage`, hasta pulsar «Salir» (o borrar los datos del sitio):
 
 | Clave | Contenido |
 |---|---|
-| `token`, `role`, `name` | sesión del docente: token JWT (caduca a las 24 h), papel y nombre de usuario |
-| `team_token`, `team_name`, `team_id`, `proposal_id` | sesión del equipo: token JWT, nombre del equipo y sus identificadores |
+| `token`, `role`, `name` | sesión del docente: token JWT (caduca a las 12 h, configurable), papel y nombre de usuario |
+| `team_token`, `team_name`, `team_id`, `proposal_id` | sesión del equipo: token JWT (caduca a las 8 h, configurable), nombre del equipo y sus identificadores |
 
-No se usan cookies. No se guarda nada más en el dispositivo.
+Además, en el mismo `localStorage`:
+
+| Clave | Contenido | Hasta cuándo |
+|---|---|---|
+| `idioma` | el idioma elegido en el selector | hasta que se cambie o se borren los datos del sitio |
+| `borrador_<equipo>` | la pregunta que un equipo está escribiendo, para no perderla si se recarga la página o se corta la red | hasta enviarla, vaciar el formulario o pulsar «Salir» |
+| `bandeja_<equipo>` | preguntas terminadas que no se pudieron enviar por falta de conexión | hasta que se envían solas al volver la red, se descartan o se pulsa «Salir» |
+
+La app se puede instalar y abre sin conexión: para eso el navegador guarda una copia de
+**los ficheros de la app** (páginas, estilos, tipografía), nunca datos. Las respuestas del
+servidor no se guardan en esa copia.
+
+La **Partida Express** no guarda nada: las preguntas, los nombres de los equipos y los
+aciertos viven en la memoria de la pestaña y desaparecen al cerrarla. No envía nada al
+servidor.
+
+No se usan cookies.
 
 ## Qué guarda el servidor
 
@@ -20,18 +36,40 @@ servidor del autor). Tablas y contenido:
 |---|---|---|
 | `users` | nombre de usuario, contraseña cifrada (bcrypt), correo (solo si el docente elige «con recuperación») | docente al registrarse |
 | `classrooms`, `proposals`, `areas` | nombre del aula, de la partida y de sus áreas; mínimo de preguntas | docente |
-| `teams` | nombre del equipo y PIN de 4 cifras (la columna `players` existe pero la interfaz no la rellena) | docente |
+| `teams` | nombre del equipo y PIN de 6 cifras (la columna `players` existe pero la interfaz no la rellena) | docente |
 | `question_proposals`, `question_history` | enunciado, opciones, opción correcta, explicación, estado y comentarios del docente, con fecha de cada cambio de estado | equipo y docente |
 | `questions` | copia de las propuestas aprobadas | se crea al aprobar |
+| `game_rounds`, `round_questions` | rondas jugadas por cada equipo: qué preguntas le tocaron, qué opción eligió, si acertó y cuándo | se crea al jugar |
 
 **No se piden ni guardan nombres, apellidos, cursos ni ningún dato del alumnado.** Los
 equipos son un nombre elegido por el docente y un PIN. Lo que escribe el alumnado son
 preguntas y opciones de respuesta; conviene indicarles que no incluyan datos personales
 en ellas.
 
-**Cuánto tiempo:** no hay purga automática. Los datos permanecen hasta que quien
-administra el servidor los borre (a petición del docente en contacto@edumind.es para
-quiz.edumind.es). No existe todavía función de exportar ni de borrar desde la interfaz.
+**Cuánto tiempo:**
+
+- Las **partidas no archivadas se borran solas a fin de curso**: el 31 de agosto siguiente
+  a su creación (día configurable con `PURGE_DAY`; quien administra puede desactivarlo).
+  El panel del docente muestra la fecha exacta de cada partida. Con la partida se borran
+  sus equipos, preguntas, historial y rondas.
+- Las **partidas archivadas** se conservan hasta que el docente las borre.
+- El docente puede **borrar** en cualquier momento un equipo, un área, una partida, un
+  aula o **su cuenta entera**, desde la propia app y sin pedirlo a nadie. El borrado es
+  inmediato y no tiene papelera.
+- Las **copias de seguridad** del servidor (una al día, 14 por defecto) conservan lo
+  borrado hasta que rotan. Ver `docs/COPIAS_DE_SEGURIDAD.md`.
+- Las **cuentas de docente** no caducan solas.
+
+**Llevarse los datos:** el docente puede descargar una partida o toda su cuenta en un
+formato abierto (`docs/FORMATO_DE_INTERCAMBIO.md`). Las exportaciones no incluyen PIN ni
+contraseñas.
+
+**Quién responde de los datos:** quien instala la app. Su nombre, su contacto y sus
+textos legales se configuran en `backend/.env` y se muestran en el pie de la app.
+
+**En memoria, sin guardar en disco:** para frenar la fuerza bruta, el servidor recuerda
+durante 5 minutos la IP desde la que llegan intentos fallidos de PIN o de contraseña. Ese
+contador no se escribe en la base de datos y se pierde al reiniciar el servicio.
 
 **Registros del servidor:** el servidor web anota la IP anonimizada y la ruta de cada
 petición para diagnosticar fallos; el PIN y la contraseña viajan siempre en el cuerpo de la

@@ -1,20 +1,46 @@
-version: '3.8'
+# EDUmind Quiz — instalación con Docker. Guía: docs/INSTALACION.md
+#
+#   docker compose up -d --build     arranca (la primera vez tarda unos minutos)
+#   docker compose logs quiz         muestra el código de la primera instalación
+#   docker compose down              para (los datos se conservan en el volumen)
+#
+# No hace falta configurar nada para probarla. Para personalizarla, copia
+# .env.example a .env en esta misma carpeta y cambia lo que necesites.
 
 services:
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    command: uvicorn main:app --host 0.0.0.0 --port 8000
+  quiz:
+    build: .
+    image: edumind-quiz:local
+    restart: unless-stopped
+    ports:
+      # Por defecto solo escucha en este equipo (para ponerle delante un proxy con HTTPS).
+      # Para abrirla a la red del centro sin proxy: QUIZ_BIND=0.0.0.0 (ver la guía).
+      - "${QUIZ_BIND:-127.0.0.1}:${QUIZ_PORT:-8080}:8000"
     volumes:
-      - ./backend/app:/app/app
-      - ./backend/edumind_quiz.db:/app/edumind_quiz.db
-    ports:
-      - "127.0.0.1:8000:8000"
+      - quiz_data:/data
+    environment:
+      # Quién responde de los datos (se muestra en el pie de la app)
+      INSTANCE_NAME: "${INSTANCE_NAME:-}"
+      DATA_CONTROLLER: "${DATA_CONTROLLER:-}"
+      CONTACT_EMAIL: "${CONTACT_EMAIL:-}"
+      PRIVACY_URL: "${PRIVACY_URL:-}"
+      LEGAL_URL: "${LEGAL_URL:-}"
+      # Caducidad de partidas, copias y sesiones (valores por defecto de la app)
+      PURGE_DAY: "${PURGE_DAY:-08-31}"
+      BACKUP_KEEP: "${BACKUP_KEEP:-14}"
+      ACCESS_TOKEN_EXPIRE_MINUTES: "${ACCESS_TOKEN_EXPIRE_MINUTES:-720}"
+      TEAM_TOKEN_EXPIRE_MINUTES: "${TEAM_TOKEN_EXPIRE_MINUTES:-480}"
+      ALLOW_TEACHER_REGISTRATION: "${ALLOW_TEACHER_REGISTRATION:-false}"
+      # De qué proxies se acepta la IP real del cliente (para el límite de intentos)
+      FORWARDED_ALLOW_IPS: "${FORWARDED_ALLOW_IPS:-*}"
+    # Endurecimiento: sin privilegios, sistema de ficheros de solo lectura salvo /data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    ports:
-      - "127.0.0.1:3005:80"
+volumes:
+  quiz_data:

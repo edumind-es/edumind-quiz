@@ -15,7 +15,8 @@ export default defineConfig([
     ],
     languageOptions: {
       ecmaVersion: 2020,
-      globals: globals.browser,
+      // __APP_VERSION__ la inyecta Vite al compilar (vite.config.js)
+      globals: { ...globals.browser, __APP_VERSION__: 'readonly' },
       parserOptions: {
         ecmaVersion: 'latest',
         ecmaFeatures: { jsx: true },
@@ -24,6 +25,18 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Cada contexto exporta su proveedor y su hook en el mismo archivo
+      'react-refresh/only-export-components': ['error', { allowExportNames: ['useAuth', 'useTeam'] }],
     },
+  },
+  {
+    // Plantilla del service worker: Vite sustituye __VERSION__ y __FICHEROS__ al compilar
+    files: ['src/sw.plantilla.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __FICHEROS__: 'readonly' } },
+  },
+  {
+    // Ficheros de configuración: se ejecutan en Node
+    files: ['*.config.js', 'scripts/**/*.mjs'],
+    languageOptions: { globals: globals.node },
   },
 ])
