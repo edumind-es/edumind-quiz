@@ -1,22 +1,14 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import api from '../api';
+import { leerSesionDocente, guardarSesionDocente, borrarSesionDocente } from '../sesion';
 
 const AuthContext = createContext();
 
-export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(true);
+const aUsuario = (sesion) => (sesion ? { role: sesion.role, name: sesion.name } : null);
 
-    useEffect(() => {
-        const token = localStorage.getItem('token');
-        const role = localStorage.getItem('role');
-        const name = localStorage.getItem('name');
-        if (token && role !== 'team') {
-            setUser({ role, name });
-            api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        }
-        setLoading(false);
-    }, []);
+export const AuthProvider = ({ children }) => {
+    // La sesión guardada se lee una sola vez, al montar
+    const [user, setUser] = useState(() => aUsuario(leerSesionDocente()));
 
     const loginTeacher = async (usernameOrEmail, password) => {
         // Formulario codificado: usuario y contraseña con caracteres especiales llegan íntegros
@@ -25,32 +17,26 @@ export const AuthProvider = ({ children }) => {
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
         });
         const { access_token, role, username } = response.data;
-        const displayName = username || usernameOrEmail;
-        localStorage.setItem('token', access_token);
-        localStorage.setItem('role', role);
-        localStorage.setItem('name', displayName);
-        setUser({ role, name: displayName });
-        api.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
+        const sesion = { token: access_token, role, name: username || usernameOrEmail };
+        guardarSesionDocente(sesion);
+        setUser(aUsuario(sesion));
     };
 
     const registerTeacher = async (username, password, email = null) => {
-        const payload = { username, password, role: 'teacher' };
+        const payload = { username, password };
         if (email) payload.email = email;
         await api.post('/auth/register', payload);
         await loginTeacher(username, password);
     };
 
     const logout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('role');
-        localStorage.removeItem('name');
-        delete api.defaults.headers.common['Authorization'];
+        borrarSesionDocente();
         setUser(null);
     };
 
     return (
-        <AuthContext.Provider value={{ user, loginTeacher, registerTeacher, logout, loading }}>
-            {!loading && children}
+        <AuthContext.Provider value={{ user, loginTeacher, registerTeacher, logout, loading: false }}>
+            {children}
         </AuthContext.Provider>
     );
 };

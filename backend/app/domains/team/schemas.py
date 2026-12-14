@@ -1,21 +1,15 @@
 from pydantic import BaseModel
-from typing import Optional
 
-class TeamBase(BaseModel):
-    name: str
-    players: Optional[str] = None
+from app.core.texto import NombreCorto, Texto
 
-class TeamCreate(TeamBase):
+
+class TeamCreate(BaseModel):
+    name: NombreCorto
     proposal_id: int
 
-class Team(TeamBase):
-    id: int
-    access_pin: str
-    proposal_id: int
-
-    class Config:
-        from_attributes = True
+class TeamUpdate(BaseModel):
+    name: NombreCorto
 
 class TeamLogin(BaseModel):
     """El PIN viaja en el cuerpo de la petición, nunca en la URL."""
-    pin: str
+    pin: Texto(1, 12)

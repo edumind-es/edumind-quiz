@@ -1,0 +1,47 @@
+# Licencia y autoría de cada archivo, en el formato REUSE (https://reuse.software).
+# La CI lo comprueba. Resumen para personas: LICENSE, NOTICE, CREDITS.md y TRADEMARKS.md.
+version = 1
+SPDX-PackageName = "EDUmind Quiz"
+SPDX-PackageSupplier = "Luis Vilela Acuña <contacto@edumind.es>"
+SPDX-PackageDownloadLocation = "https://github.com/edumind-es/edumind-quiz"
+
+# Todo el repositorio, salvo lo que se indica más abajo: obra propia, licencia doble.
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2024-2026 Luis Vilela Acuña <contacto@edumind.es>"
+SPDX-License-Identifier = "AGPL-3.0-or-later OR EUPL-1.2"
+
+# Tipografía Poppins (material ajeno).
+[[annotations]]
+path = "frontend/public/fonts/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)"
+SPDX-License-Identifier = "OFL-1.1"
+
+# Tipografías del modo EDUmind-Alumno (material ajeno).
+[[annotations]]
+path = "frontend/public/fonts/Fraunces-*.woff2"
+precedence = "override"
+SPDX-FileCopyrightText = "2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = "frontend/public/fonts/SpaceGrotesk-*.woff2"
+precedence = "override"
+SPDX-FileCopyrightText = "2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)"
+SPDX-License-Identifier = "OFL-1.1"
+
+# Logotipo e iconos: marca registrada, fuera de la licencia del código.
+[[annotations]]
+path = ["frontend/public/logo.png", "frontend/public/icono-192.png", "frontend/public/icono-512.png"]
+precedence = "override"
+SPDX-FileCopyrightText = "2024-2026 Luis Vilela Acuña <contacto@edumind.es>"
+SPDX-License-Identifier = "LicenseRef-EDUmind-Marca"
+
+# Textos de las licencias copiados en la raíz para quien los busque ahí.
+[[annotations]]
+path = ["LICENSE-AGPL-3.0-or-later.txt", "LICENSE-EUPL-1.2.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "Free Software Foundation, Inc. y Unión Europea (textos de las licencias)"
+SPDX-License-Identifier = "AGPL-3.0-or-later OR EUPL-1.2"

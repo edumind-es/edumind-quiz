@@ -12,4 +12,5 @@ class Team(Base):
     proposal_id = Column(Integer, ForeignKey("proposals.id"))
 
     proposal = relationship("Proposal", back_populates="teams")
-    proposals_submitted = relationship("QuestionProposal", back_populates="team")
+    proposals_submitted = relationship("QuestionProposal", back_populates="team", cascade="all, delete-orphan")
+    rounds = relationship("GameRound", back_populates="team", cascade="all, delete-orphan")

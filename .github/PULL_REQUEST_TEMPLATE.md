@@ -1,21 +1,15 @@
-## Qué cambia
+## Qué cambia y por qué
 
-<!-- En una o dos frases, y en español. -->
+## Cómo lo has comprobado
 
-## Por qué
+- [ ] `cd backend && python -m pytest -q`
+- [ ] `cd frontend && npm run lint && npm run i18n && npm run build`
+- [ ] Lo he probado a mano en el navegador
 
-<!-- El problema que resuelve. Si hay un issue, enlázalo: Cierra #123 -->
+## Lista
 
-## Cómo lo he comprobado
-
-<!-- Qué pruebas has pasado, o qué has hecho a mano para verificarlo. -->
-
-## Repaso antes de pedir revisión
-
-- [ ] La tanda de pruebas pasa en local
-- [ ] No hay secretos, credenciales ni ficheros `.env` en el diff
-- [ ] No hay datos reales de alumnado, ni siquiera en fixtures
-- [ ] Los commits están en español y en imperativo
-- [ ] Si cambia el comportamiento, he actualizado la documentación
-- [ ] Si añade una dependencia, explico arriba por qué hace falta
-- [ ] Si toca qué datos se recogen o dónde se guardan, lo he discutido antes en un issue
+- [ ] Lo nuevo trae su prueba
+- [ ] Los textos nuevos están en el diccionario (`frontend/src/i18n/`)
+- [ ] No añade recursos de terceros ni guarda datos del alumnado
+- [ ] Anotado en `CHANGELOG.md` (y en `DECISIONES.md` si es una decisión de diseño)
+- [ ] ¿He usado IA? Lo indico aquí y confirmo que entiendo y he probado el cambio:

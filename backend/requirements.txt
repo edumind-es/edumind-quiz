@@ -1,8 +1,14 @@
-fastapi
-uvicorn
-sqlalchemy
-pydantic
-python-jose[cryptography]
-bcrypt==5.0.0
-python-multipart
-python-dotenv
+# Versiones fijadas: dos instalaciones en fechas distintas dan la misma app.
+# Para actualizar una, cambia su número aquí, pasa las pruebas y anótalo en CHANGELOG.md.
+# Necesitan Python 3.11 o superior; se prueban con 3.12, el de la imagen Docker.
+fastapi==0.166.0
+# Starlette viene con FastAPI; se fija también para que la auditoría de seguridad sea reproducible
+starlette==1.10.0
+uvicorn==0.56.0
+sqlalchemy==2.1.10
+alembic==1.20.1
+pydantic==2.14.4
+PyJWT==2.15.1
+bcrypt==5.1.0
+python-multipart==0.0.34
+python-dotenv==1.2.4

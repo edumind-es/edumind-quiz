@@ -1,49 +1,33 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import api from '../api';
+import { leerSesionEquipo, guardarSesionEquipo, borrarSesionEquipo } from '../sesion';
 
 const TeamContext = createContext();
 
-export const TeamProvider = ({ children }) => {
-    const [team, setTeam] = useState(null);
-    const [loading, setLoading] = useState(true);
+const aEquipo = (sesion) => (sesion ? { name: sesion.name, id: sesion.id, proposalId: sesion.proposalId } : null);
 
-    useEffect(() => {
-        const token = localStorage.getItem('team_token');
-        const team_name = localStorage.getItem('team_name');
-        const team_id = localStorage.getItem('team_id');
-        const proposal_id = localStorage.getItem('proposal_id');
-        if (token && team_name) {
-            setTeam({ name: team_name, id: team_id, proposalId: proposal_id });
-            api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        }
-        setLoading(false);
-    }, []);
+export const TeamProvider = ({ children }) => {
+    // La sesión guardada se lee una sola vez, al montar
+    const [team, setTeam] = useState(() => aEquipo(leerSesionEquipo()));
 
     const loginTeam = async (pin) => {
         // El PIN va en el cuerpo, no en la URL (no queda en historiales ni registros)
         const response = await api.post('/auth/team/login', { pin });
         const { access_token, team_name, team_id, proposal_id } = response.data;
-        localStorage.setItem('team_token', access_token);
-        localStorage.setItem('team_name', team_name);
-        localStorage.setItem('team_id', team_id);
-        localStorage.setItem('proposal_id', proposal_id);
-        setTeam({ name: team_name, id: team_id, proposalId: proposal_id });
-        api.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
+        const sesion = { token: access_token, name: team_name, id: team_id, proposalId: proposal_id };
+        guardarSesionEquipo(sesion);
+        setTeam(aEquipo(sesion));
         return true;
     };
 
     const logoutTeam = () => {
-        localStorage.removeItem('team_token');
-        localStorage.removeItem('team_name');
-        localStorage.removeItem('team_id');
-        localStorage.removeItem('proposal_id');
-        delete api.defaults.headers.common['Authorization'];
+        borrarSesionEquipo();
         setTeam(null);
     };
 
     return (
-        <TeamContext.Provider value={{ team, loginTeam, logoutTeam, loading }}>
-            {!loading && children}
+        <TeamContext.Provider value={{ team, loginTeam, logoutTeam, loading: false }}>
+            {children}
         </TeamContext.Provider>
     );
 };

@@ -1,0 +1,18 @@
+EDUmind(R) — marca y signos distintivos
+
+El logotipo de EDUmind Quiz y los iconos derivados de él son signos distintivos
+de Luis Vilela Acuña, protegidos como marca registrada en España (OEPM).
+
+NO se distribuyen bajo la licencia del código (AGPL-3.0-or-later o EUPL-1.2).
+Se incluyen en este repositorio para que la aplicación funcione tal como se
+publica.
+
+Se permite: usarlos sin modificar dentro de una instalación de EDUmind Quiz y
+hacer referencias descriptivas al proyecto.
+
+No se permite: usarlos de un modo que sugiera respaldo, origen oficial,
+afiliación o patrocinio, ni en productos derivados que se presenten con otro
+nombre. Quien publique una versión modificada de la aplicación debe sustituirlos
+por los suyos.
+
+Condiciones completas: TRADEMARKS.md. Contacto: contacto@edumind.es

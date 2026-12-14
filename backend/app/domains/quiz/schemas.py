@@ -1,59 +1,62 @@
-from typing import Optional, List
-from pydantic import BaseModel
-from datetime import datetime
+from typing import List, Literal, Optional
+
+from pydantic import BaseModel, Field, field_validator
+
+from app.core.texto import Enunciado, TextoLargo, Texto
 from .models import ProposalStatus
+from .brujula import Confianza
 
-class ProposalBase(BaseModel):
-    question_text: str
-    options_json: str
-    correct_option_index: int
-    explanation: Optional[str] = None
+OpcionTexto = Texto(1, 200)
+PistaTexto = Texto(1, 300)
 
-class ProposalCreate(ProposalBase):
-    team_id: int
+
+def _vacio_es_ninguno(valor):
+    return None if isinstance(valor, str) and not valor.strip() else valor
+
+
+class QuestionIn(BaseModel):
+    """Una pregunta escrita por un equipo (nueva o corregida)."""
     area_id: int
+    question_text: Enunciado
+    options: List[OpcionTexto] = Field(min_length=2, max_length=6)
+    correct_option_index: int = Field(ge=0, le=5)
+    # Obligatoria: el juego la muestra al corregir y es parte del aprendizaje del equipo autor
+    explanation: TextoLargo
+    # Opcional: la ve quien use el comodín «pista» en esta pregunta
+    hint: Optional[PistaTexto] = None
 
-class ProposalUpdate(BaseModel):
-    status: Optional[ProposalStatus] = None
-    teacher_feedback: Optional[str] = None
-    question_text: Optional[str] = None 
-    options_json: Optional[str] = None
-    correct_option_index: Optional[int] = None
+    _explicacion = field_validator("explanation", "hint", mode="before")(_vacio_es_ninguno)
 
-class QuestionHistory(BaseModel):
-    id: int
-    status_changed_to: str
-    comment: Optional[str] = None
-    timestamp: datetime
 
-    class Config:
-        from_attributes = True
-
-class Proposal(ProposalBase):
-    id: int
+class ReviewIn(BaseModel):
+    """Revisión del docente: nuevo estado y comentario opcional."""
     status: ProposalStatus
-    teacher_feedback: Optional[str] = None
-    team_id: int
-    area_id: int
-    history: List[QuestionHistory] = []
+    teacher_feedback: Optional[TextoLargo] = None
 
-    class Config:
-        from_attributes = True
+    _comentario = field_validator("teacher_feedback", mode="before")(_vacio_es_ninguno)
 
-class Question(BaseModel):
-    id: int
-    text: str
-    options_json: str
-    
-    class Config:
-        from_attributes = True
 
 class AnswerIn(BaseModel):
-    """Respuesta que envía el equipo: índice de la opción elegida."""
-    selected_index: int
+    """Respuesta del equipo a la pregunta actual de su ronda.
+    `position` evita que un doble clic responda sin querer la pregunta siguiente."""
+    position: int = Field(ge=0)
+    # Ninguna = se acabó el tiempo sin elegir (solo en partidas con tiempo)
+    selected_index: Optional[int] = Field(ge=0, le=5)
+    # Semáforo de la Brújula: high (lo sabemos), medium (creemos que sí), low (no estamos seguros)
+    confidence: Optional[Confianza] = None
 
-class AnswerOut(BaseModel):
-    """Corrección hecha en el servidor: acierto, índice correcto y explicación."""
-    correct: bool
-    correct_option_index: int
-    explanation: Optional[str] = None
+
+# Cómo le ha parecido la pregunta al equipo que la ha respondido
+Valoracion = Literal["clear", "confusing", "easy"]
+
+
+class RatingIn(BaseModel):
+    """Valoración opcional de una pregunta ya respondida de la ronda."""
+    position: int = Field(ge=0)
+    rating: Valoracion
+
+
+class WildcardIn(BaseModel):
+    """Comodín para la pregunta actual: fifty (50/50) o hint (pista del autor)."""
+    position: int = Field(ge=0)
+    kind: Literal["fifty", "hint"]

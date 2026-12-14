@@ -1,0 +1,22 @@
+# Lo que no entra en la imagen
+.git
+.github
+.claude
+docs
+e2e
+*.md
+**/node_modules
+**/venv
+**/.venv
+**/__pycache__
+**/*.pyc
+frontend/dist
+backend/tests
+backend/backups
+backend/requirements-dev.txt
+# Nunca datos ni secretos
+**/.env
+**/.env.*
+**/*.db
+**/*.db-*
+**/token.json

@@ -1,0 +1,102 @@
+# Ficha del proyecto para catálogos de software público (https://yml.publiccode.tools).
+# Al publicar una versión hay que actualizar softwareVersion y releaseDate (ver docs/PUBLICAR.md).
+publiccodeYmlVersion: "0.4"
+
+name: EDUmind Quiz
+url: "https://github.com/edumind-es/edumind-quiz"
+landingURL: "https://quiz.edumind.es"
+softwareVersion: "1.3.0"
+releaseDate: "2026-12-14"
+
+platforms:
+  - web
+categories:
+  - educational-content
+  - collaboration
+developmentStatus: beta
+softwareType: standalone/web
+
+intendedAudience:
+  scope:
+    - education
+
+description:
+  es:
+    genericName: Quiz educativo
+    shortDescription: >-
+      El alumnado escribe las preguntas por equipos, el docente las revisa y después se
+      juega. Sin datos del alumnado y en el servidor del centro.
+    longDescription: |
+      EDUmind Quiz es una aplicación web para Primaria y Secundaria en la que el alumnado,
+      por equipos, **escribe las preguntas** de opción múltiple sobre lo que está
+      aprendiendo. El docente las aprueba, las devuelve con un comentario o las rechaza, y
+      cuando cada área tiene preguntas suficientes los equipos juegan rondas y se proyecta
+      el marcador. Formular una buena pregunta, con sus respuestas falsas y su
+      explicación, exige más comprensión que contestarla.
+
+      Está pensada para que cada centro la instale en su propio servidor con una sola
+      orden. No pide ningún dato del alumnado: los equipos son un nombre y un PIN. No usa
+      analítica ni carga recursos de terceros. El docente puede exportar sus datos en un
+      formato abierto, importar bancos de preguntas de otros centros y borrar su cuenta;
+      las partidas que no se archivan se borran solas a fin de curso.
+
+      Incluye una Partida Express que funciona sin cuenta ni servidor, se puede instalar
+      y abre sin conexión, y está disponible en castellano, galego, inglés, catalán y
+      euskera.
+    features:
+      - El alumnado escribe las preguntas; el docente las revisa con comentarios
+      - Partida por rondas corregida en el servidor y marcador para proyectar
+      - Sin datos personales del alumnado, sin analítica y sin recursos de terceros
+      - Instalación en el servidor del centro con un solo contenedor
+      - Exportar, importar y borrar los datos; caducidad automática a fin de curso
+      - Partida Express sin cuenta ni servidor y uso sin conexión
+      - Cinco idiomas y accesibilidad comprobada (WCAG 2.2 AA, análisis automático)
+  en:
+    genericName: Classroom quiz
+    shortDescription: >-
+      Pupils write the questions in teams, the teacher reviews them, then everyone
+      plays. No pupil data, hosted on the school's own server.
+    longDescription: |
+      EDUmind Quiz is a web application for primary and secondary schools in which
+      pupils, working in teams, **write the multiple-choice questions** about what they
+      are learning. The teacher approves them, sends them back with a comment or rejects
+      them, and once every topic has enough questions the teams play rounds and the
+      scoreboard goes on the big screen. Writing a good question, with its wrong answers
+      and its explanation, takes more understanding than answering one.
+
+      It is designed for each school to install on its own server with a single command.
+      It asks for no pupil data: a team is a name and a PIN. It uses no analytics and
+      loads nothing from third parties. Teachers can export their data in an open format,
+      import question banks from other schools and delete their account; games that are
+      not archived are deleted automatically at the end of the school year.
+
+      It includes an Express game that needs no account or server, can be installed and
+      opens offline, and is available in Spanish, Galician, English, Catalan and Basque.
+    features:
+      - Pupils write the questions; the teacher reviews them with comments
+      - Round-based game marked on the server, with a scoreboard for the big screen
+      - No pupil personal data, no analytics, no third-party resources
+      - Self-hosted on the school's server in a single container
+      - Export, import and delete your data; automatic end-of-year expiry
+      - Express game with no account or server, and offline use
+      - Five languages and automated WCAG 2.2 AA accessibility checks
+
+legal:
+  license: "AGPL-3.0-or-later OR EUPL-1.2"
+  mainCopyrightOwner: Luis Vilela Acuña
+  repoOwner: Luis Vilela Acuña
+
+maintenance:
+  type: community
+  contacts:
+    - name: Luis Vilela Acuña
+      email: contacto@edumind.es
+
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - es
+    - gl
+    - en
+    - ca
+    - eu

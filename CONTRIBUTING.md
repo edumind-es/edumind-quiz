@@ -1,65 +1,75 @@
-# Cómo colaborar en EDUmind Quiz
+# Cómo colaborar
 
-Gracias por acercarte. Este proyecto nace en un aula de Educación Física y crece con la gente que lo usa.
+EDUmind Quiz lo mantiene una sola persona, un maestro, en su tiempo libre. Toda ayuda
+cuenta y **no hace falta saber programar**. El proyecto está en español.
 
-**Todo el proyecto —código, comentarios, commits e issues— está en español.** Es una decisión deliberada: quien enseña en España debe poder leer el código que usa en clase.
+## Sin programar
 
-## Se puede colaborar sin programar
+- **Cuenta cómo te ha ido en clase.** Qué curso, cuántos equipos, qué funcionó y qué no.
+  Es lo más valioso: abre una incidencia con la plantilla «Experiencia de aula».
+- **Avisa de un fallo.** Qué hiciste, qué esperabas y qué pasó. Una captura ayuda. No
+  pegues datos de alumnado ni PIN reales.
+- **Revisa una traducción.** Catalán y euskera esperan a una persona hablante; galego e
+  inglés agradecen otra lectura. Cómo hacerlo, paso a paso: [docs/TRADUCCIONES.md](docs/TRADUCCIONES.md).
+- **Prueba la accesibilidad.** Si usas lector de pantalla, ampliación o solo teclado,
+  dinos dónde te atascas.
+- **Comparte un banco de preguntas.** El formato es abierto:
+  [docs/FORMATO_DE_INTERCAMBIO.md](docs/FORMATO_DE_INTERCAMBIO.md).
 
-Es la vía más valiosa y la más escasa. No necesitas saber programar para:
+¿Un fallo de seguridad? No abras una incidencia pública: mira [SECURITY.md](SECURITY.md).
 
-- **Contar cómo te ha ido en clase.** Qué funcionó, qué estorbó, qué esperabas que hiciera y no hacía. Abre un issue con la plantilla *Propuesta*.
-- **Reportar un fallo.** Con lo que hiciste, lo que pasó y lo que esperabas basta. Plantilla *Fallo*.
-- **Revisar los textos.** Erratas, lenguaje poco claro, instrucciones que no se entienden.
-- **Traducir** al gallego, catalán, euskera o inglés.
-- **Revisar la accesibilidad**: contraste, tamaños, uso con teclado, lectores de pantalla.
+## Con código
 
-## Montar el entorno
+Cómo arrancar el proyecto en tu equipo: sección «Desarrollo» del [README](README.md).
 
-Las instrucciones concretas están en el [README](README.md). Además, antes del primer commit:
+Antes de proponer un cambio grande, abre una incidencia para hablarlo: evita trabajo que
+luego no encaje. Los cambios pequeños (una errata, un texto, un fallo claro) pueden ir
+directamente como *pull request*.
 
-```bash
-git config core.hooksPath .githooks
-```
+### Qué debe cumplir un cambio
 
-Esto activa los ganchos del repositorio: uno rápido antes de cada commit y la tanda completa antes de cada push. También activa el guardián que impide subir secretos por accidente.
+1. **Las pruebas pasan.**
+   ```bash
+   cd backend && python -m pytest -q
+   ```
+   ```bash
+   cd frontend && npm run lint && npm run i18n && npm run build
+   ```
+2. **Lo nuevo trae su prueba.** Si corriges un fallo, añade la prueba que lo habría detectado.
+3. **Se anota.** Una línea en [CHANGELOG.md](CHANGELOG.md) y, si tomas una decisión de
+   diseño, una entrada en [DECISIONES.md](DECISIONES.md) con el porqué.
 
-## Flujo de trabajo
+### Las reglas de la casa
 
-1. Abre un issue antes de ponerte con algo grande. Evita trabajo duplicado y conversaciones tardías.
-2. Rama desde `main` con nombre descriptivo: `fix/marcador-no-actualiza`, `feat/exportar-pdf`.
-3. Commits en imperativo y en español, con tipo: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`.
-   `fix(marcador): recalcular el total al borrar un tanteo`
-4. Que pase la tanda de pruebas en local antes de abrir el PR.
-5. Abre el PR contra `main` y rellena la plantilla.
+Son pocas y no se negocian, porque son lo que hace que un centro pueda fiarse de la app:
 
-## Un PR no se acepta si
+- **Ningún dato personal del alumnado.** Ni nombres, ni correos, ni identificadores.
+- **Nada de terceros.** Ni analítica, ni fuentes, ni scripts, ni imágenes servidas desde
+  otro sitio. La política de contenido de la app lo impide y debe seguir impidiéndolo.
+- **La respuesta correcta no sale del servidor** antes de que el equipo conteste.
+- **Todo texto que entra tiene tope** y toda ruta comprueba de quién es lo que toca.
+- **Los textos van al diccionario** (`frontend/src/i18n/`), no escritos en las pantallas.
+- **Accesible:** se puede usar con teclado, el contraste se mide y los controles tienen nombre.
+- **Aspecto:** Sistema Lámina. Papel, tinta y filete; sin degradados, sin sombras, sin
+  librerías de iconos. Pantallas de equipo con la variante Alumno.
+- **Código, comentarios y *commits* en español**, con comentarios que expliquen el porqué.
+- **Dependencias nuevas, las justas.** Cada una es algo más que mantener y auditar: explica
+  por qué hace falta.
 
-- Rompe las pruebas existentes.
-- Añade una dependencia sin justificarla en la descripción.
-- Incluye secretos, credenciales o ficheros `.env`.
-- Incluye datos reales de alumnado, aunque sean de prueba.
-- Cambia el comportamiento sin actualizar la documentación que lo describe.
-- Está escrito en un idioma distinto del español.
+### Si has usado IA
 
-## La línea roja: datos personales
-
-Este proyecto lo usan docentes con datos de menores. Cualquier cambio que amplíe qué datos se recogen, dónde se guardan o quién puede verlos **debe discutirse en un issue antes de escribir código**, y actualizar la documentación de privacidad en el mismo PR.
-
-Nunca subas datos reales de alumnado, ni siquiera como fixture. Usa nombres inventados.
-
-## Nada de secretos en el repositorio
-
-Ni claves, ni tokens, ni contraseñas, ni ficheros `.env`, ni volcados de base de datos. Si necesitas una variable nueva, añádela a `.env.example` con un valor de ejemplo y documenta para qué sirve.
-
-Si crees que has subido un secreto por error, **no abras un issue público**: escribe a contacto@edumind.es. Ver [SECURITY.md](SECURITY.md).
+Se puede, y el propio proyecto se ha hecho así. Dilo en el *pull request* y asegúrate de
+dos cosas: que entiendes lo que propones y que lo has probado. Un cambio que «parece
+correcto» no es un cambio comprobado.
 
 ## Licencia de lo que aportas
 
-Al enviar un PR aceptas que tu contribución se publique bajo la licencia doble del proyecto, **AGPL-3.0-or-later** *o* **EUPL-1.2** (ver [LICENSE](LICENSE)).
+Al enviar una contribución aceptas que se publique con la misma licencia doble del
+proyecto, **AGPL-3.0-or-later o EUPL-1.2** (ver [LICENSE](LICENSE)), y confirmas que es
+obra tuya o que tienes derecho a aportarla. La marca EDUmind® y los logotipos no forman
+parte de esa licencia ([TRADEMARKS.md](TRADEMARKS.md)).
 
-La marca EDUmind® y sus logotipos no se ceden con el código: ver [TRADEMARKS.md](TRADEMARKS.md).
+## Trato
 
-## Dudas
-
-Abre un issue o escribe a contacto@edumind.es. No hay pregunta demasiado básica.
+Este es un proyecto hecho por y para docentes. Se espera el trato que tendrías en un
+claustro: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

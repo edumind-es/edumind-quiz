@@ -1,37 +1,52 @@
-# Política de seguridad
+# Seguridad
 
-## Cómo informar de un fallo
+## Avisar de un fallo de seguridad
 
-**No abras un issue público.** Escribe a **contacto@edumind.es** con el asunto `[Seguridad]`.
+**No abras una incidencia pública** ni publiques el fallo, credenciales o datos
+personales. Escribe a **contacto@edumind.es** con:
 
-También puedes usar el aviso privado de GitHub: pestaña **Security → Report a vulnerability** de este repositorio.
+- qué versión de la app (aparece en el pie y en `/api/health`),
+- cómo se reproduce, paso a paso,
+- qué permite hacer.
 
-Incluye, en la medida en que puedas: qué has encontrado, cómo reproducirlo, qué impacto crees que tiene y en qué versión o URL lo has visto.
+Si el repositorio tiene activados los avisos privados de GitHub («Security» → «Report a
+vulnerability»), también valen.
 
-## Qué puedes esperar
+Lo mantiene una sola persona en su tiempo libre: recibirás respuesta en cuanto sea
+posible, normalmente en una semana. Se corregirá, se publicará una versión y se te
+reconocerá en el registro de cambios si quieres.
 
-| | |
-|---|---|
-| Acuse de recibo | en 72 horas |
-| Primera valoración | en 7 días naturales |
-| Corrección de fallos graves | lo antes posible, con aviso a quien informó antes de publicarla |
+## Versiones con correcciones
 
-Este proyecto lo mantiene una sola persona compaginándolo con la docencia. Los plazos son compromisos de buena fe, no un SLA contractual. Si un aviso queda sin respuesta, insiste: se habrá perdido, no ignorado.
+Solo la última versión publicada recibe correcciones. Si administras una instalación,
+mantenla al día: [docs/INSTALACION.md](docs/INSTALACION.md), apartado «Actualizar».
 
-## Divulgación responsable
+## Qué protege la app por sí sola
 
-Te pedimos que no hagas público el fallo hasta que exista una corrección o hayan pasado 90 días desde el aviso. A cambio, se te acredita en las notas de la versión salvo que prefieras el anonimato.
+- La respuesta correcta de cada pregunta no sale del servidor hasta que el equipo contesta.
+- Todas las rutas de datos exigen sesión y comprueban de quién es lo que se toca.
+- Límite de intentos fallidos de PIN, contraseña y código de instalación.
+- Contraseñas con bcrypt; clave de firma propia de cada instalación (obligatoria).
+- Política de contenido que solo admite recursos propios; sin marcos; sin referente.
+- Todo texto que entra tiene longitud máxima.
+- El contenedor no corre como administrador y tiene el sistema de ficheros de solo lectura.
 
-No hay programa de recompensas: es un proyecto educativo sin financiación.
+## Qué depende de quien instala
 
-## Datos de alumnado
+- **HTTPS** si la app sale de la red del centro.
+- Sacar las **copias de seguridad** del servidor y protegerlas: no van cifradas.
+- Mantener el sistema operativo y Docker actualizados.
+- No dejar abierto el registro de docentes (`ALLOW_TEACHER_REGISTRATION`).
 
-Si el fallo expone datos personales de menores, **dilo en la primera línea del correo**. Esos avisos se tratan como prioridad absoluta y por delante de cualquier otra consideración.
+## Límites conocidos
 
-Nunca incluyas datos reales de alumnado en el aviso, ni siquiera como prueba del fallo: descríbelo, no lo adjuntes.
+- El límite de intentos es por dirección IP y vive en memoria: se pone a cero al reiniciar
+  y, detrás de un proxy mal configurado, toda la red cuenta como una sola dirección.
+- Las sesiones no se pueden revocar una a una; caducan solas (12 h docente, 8 h equipo).
+  Cambiar la contraseña no cierra las sesiones ya abiertas.
+- El PIN de un equipo da acceso a escribir y jugar en su nombre. No protege datos
+  personales, porque no los hay, pero conviene no proyectarlo.
+- No hay recuperación de contraseña.
 
-## Alcance
-
-Este repositorio es una *release saneada*: excluye deliberadamente secretos de producción, configuración viva, copias de seguridad, contenido subido por personas usuarias y estado de despliegue. Los ficheros `.env.example` son plantillas — **genera secretos nuevos en cada instalación**.
-
-Si despliegas un fork, revisa antes: autenticación, CORS, cookies, permisos de base de datos, gestión de subidas, límites de peticiones, registros, copias de seguridad e integraciones con terceros.
+Este repositorio no contiene secretos, bases de datos ni configuración de ningún
+servidor en producción.
