@@ -39,7 +39,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
           # «latest» solo para versiones definitivas, no para candidatas (-rc)
           flavor: latest=auto
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           # También para Raspberry Pi y otros equipos ARM
