@@ -16,3 +16,7 @@ class Team(Base):
     rounds = relationship("GameRound", back_populates="team", cascade="all, delete-orphan")
     board_pieces = relationship("BoardPiece", back_populates="team", cascade="all, delete-orphan")
     board_turns = relationship("BoardTurn", back_populates="team", cascade="all, delete-orphan")
+    duels_sent = relationship("BoardDuel", foreign_keys="BoardDuel.challenger_team_id", back_populates="challenger", cascade="all, delete-orphan")
+    duels_received = relationship("BoardDuel", foreign_keys="BoardDuel.rival_team_id", back_populates="rival", cascade="all, delete-orphan")
+    rebounds_sent = relationship("BoardRebound", back_populates="from_team", cascade="all, delete-orphan")
+    board_explains = relationship("BoardExplain", back_populates="team", cascade="all, delete-orphan")

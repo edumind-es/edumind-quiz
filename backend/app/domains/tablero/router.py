@@ -22,6 +22,7 @@ from app.domains.team.models import Team
 from .models import Board, BoardPiece, BoardTurn
 from .reglas import SEGUIDAS_PARA_FICHA, bien_calibrada, construir_camino
 from .schemas import BoardAnswerIn, BoardHelpIn, BoardIn
+from . import especiales
 
 router = APIRouter(tags=["tablero"])
 
@@ -34,11 +35,11 @@ def _casillas(tablero: Board) -> List[dict]:
     return json.loads(tablero.cells_json)
 
 
-def _tablero_de(partida: Proposal) -> Optional[Board]:
+def tablero_de(partida: Proposal) -> Optional[Board]:
     return partida.boards[0] if partida.boards else None
 
 
-def _ficha(tablero: Board, equipo: Team, db: Session) -> BoardPiece:
+def ficha_de(tablero: Board, equipo: Team, db: Session) -> BoardPiece:
     """La ficha del equipo; los equipos añadidos después de crear el tablero salen de la salida."""
     ficha = next((f for f in tablero.pieces if f.team_id == equipo.id), None)
     if ficha is None:
@@ -51,7 +52,7 @@ def _ficha(tablero: Board, equipo: Team, db: Session) -> BoardPiece:
 def _fichas(tablero: Board, db: Session) -> List[BoardPiece]:
     """Una ficha por cada equipo de la partida, en orden de creación del equipo."""
     # Solo flush: quien llama decide cuándo guardar
-    return [_ficha(tablero, e, db) for e in sorted(tablero.proposal.teams, key=lambda e: e.id)]
+    return [ficha_de(tablero, e, db) for e in sorted(tablero.proposal.teams, key=lambda e: e.id)]
 
 
 def _turnos_libres(tablero: Board, ficha: BoardPiece) -> int:
@@ -65,8 +66,9 @@ def _turnos_libres(tablero: Board, ficha: BoardPiece) -> int:
 
 
 def _turno_abierto(tablero: Board, team_id: int) -> Optional[BoardTurn]:
-    """Turno sin responder, o respondido con la casilla de Ayuda aún por decidir."""
-    return next((t for t in reversed(tablero.turns) if t.team_id == team_id and (t.answered_at is None or t.help_pending)), None)
+    """Turno sin responder, o respondido con la casilla de Ayuda o de Duelo aún por decidir."""
+    return next((t for t in reversed(tablero.turns)
+                 if t.team_id == team_id and (t.answered_at is None or t.help_pending or t.duel_pending)), None)
 
 
 def _por_detras(tablero: Board, ficha: BoardPiece, db: Session) -> List[BoardPiece]:
@@ -78,25 +80,38 @@ def _autor(pregunta: Question) -> Optional[str]:
     return origen.team.name if origen is not None and origen.team is not None else None
 
 
+def pregunta_publica(q: Question) -> dict:
+    """La pregunta sin la respuesta correcta: así sale del servidor antes de responder."""
+    return {
+        "text": q.text,
+        "options": textos_de_opciones(q.options_json),
+        "area": q.area.name if q.area else "",
+        "area_id": q.area_id,
+        "author": _autor(q),
+    }
+
+
 def _turno_publico(tablero: Board, turno: BoardTurn, ficha: BoardPiece, db: Session) -> dict:
     """El turno tal como lo ve el equipo: la pregunta va sin la respuesta correcta."""
-    q = turno.question
     datos = {
         "id": turno.id,
         "answered": turno.answered_at is not None,
         "start_position": turno.start_position,
-        "question": {
-            "text": q.text,
-            "options": textos_de_opciones(q.options_json),
-            "area": q.area.name if q.area else "",
-            "area_id": q.area_id,
-            "author": _autor(q),
-        },
+        "start_cell": _casillas(tablero)[min(turno.start_position, tablero.length)]["type"],
+        "question": pregunta_publica(turno.question),
         "help_pending": turno.help_pending,
+        "duel_pending": turno.duel_pending,
     }
     if turno.help_pending:
         datos["behind"] = [{"team_id": f.team_id, "team_name": f.team.name, "position": f.position} for f in _por_detras(tablero, ficha, db)]
+    if turno.duel_pending:
+        datos["rivals"] = [{"team_id": f.team_id, "team_name": f.team.name, "position": f.position} for f in rivales(tablero, ficha, db)]
     return datos
+
+
+def rivales(tablero: Board, ficha: BoardPiece, db: Session) -> List[BoardPiece]:
+    """Equipos a los que se puede retar en un Duelo: los demás que aún no han llegado a la meta."""
+    return [f for f in _fichas(tablero, db) if f.team_id != ficha.team_id and f.position < tablero.length]
 
 
 def _estado(tablero: Board, db: Session, equipo: Optional[Team] = None) -> dict:
@@ -129,7 +144,7 @@ def _estado(tablero: Board, db: Session, equipo: Optional[Team] = None) -> dict:
         "winner": ganador,
     }
     if equipo is not None:
-        ficha = _ficha(tablero, equipo, db)
+        ficha = ficha_de(tablero, equipo, db)
         abierto = _turno_abierto(tablero, equipo.id)
         estado["me"] = {
             "team_id": equipo.id,
@@ -138,11 +153,14 @@ def _estado(tablero: Board, db: Session, equipo: Optional[Team] = None) -> dict:
             "help_tokens": ficha.help_tokens,
             "streak": ficha.streak,
             "turn": _turno_publico(tablero, abierto, ficha, db) if abierto else None,
+            **especiales.estado_equipo(tablero, equipo, ficha),
         }
+    else:
+        estado["teacher"] = especiales.estado_docente(tablero)
     return estado
 
 
-def _guardar_estado(tablero: Board, db: Session, equipo: Optional[Team] = None) -> dict:
+def guardar_estado(tablero: Board, db: Session, equipo: Optional[Team] = None) -> dict:
     """Estado para devolver, guardando las fichas que se hayan creado al calcularlo."""
     estado = _estado(tablero, db, equipo)
     db.commit()
@@ -177,7 +195,20 @@ def _elegir_pregunta(tablero: Board, equipo: Team, ficha: BoardPiece, db: Sessio
     return random.choice(todas)   # no se llega aquí: el último filtro acepta todas
 
 
-def _llegar(tablero: Board, ficha: BoardPiece, casillas: int) -> int:
+def anotar_calibracion(ficha: BoardPiece, confianza: Optional[str], acierto: Optional[bool]) -> bool:
+    """Fichas de ayuda: una cada 3 respuestas bien calibradas seguidas. Devuelve si se ganó una."""
+    if not bien_calibrada(confianza, acierto):
+        ficha.streak = 0
+        return False
+    ficha.streak += 1
+    if ficha.streak >= SEGUIDAS_PARA_FICHA:
+        ficha.help_tokens += 1
+        ficha.streak = 0
+        return True
+    return False
+
+
+def llegar(tablero: Board, ficha: BoardPiece, casillas: int) -> int:
     """Avanza la ficha sin pasarse de la meta. Devuelve lo que ha avanzado de verdad."""
     antes = ficha.position
     ficha.position = min(tablero.length, ficha.position + casillas)
@@ -186,7 +217,7 @@ def _llegar(tablero: Board, ficha: BoardPiece, casillas: int) -> int:
     return ficha.position - antes
 
 
-def _comprobar_final(tablero: Board, db: Session) -> None:
+def comprobar_final(tablero: Board, db: Session) -> None:
     if tablero.finished_at is not None:
         return
     fichas = _fichas(tablero, db)
@@ -203,8 +234,8 @@ def _comprobar_final(tablero: Board, db: Session) -> None:
         tablero.finished_at, tablero.result = _ahora(), "lost"
 
 
-def _tablero_del_equipo(equipo: Team) -> Board:
-    tablero = _tablero_de(equipo.proposal)
+def tablero_del_equipo(equipo: Team) -> Board:
+    tablero = tablero_de(equipo.proposal)
     if tablero is None:
         raise HTTPException(status_code=404, detail="Esta partida no tiene tablero.")
     return tablero
@@ -214,7 +245,7 @@ def _tablero_del_equipo(equipo: Team) -> Board:
 
 @router.get("/game/board")
 def board_for_team(team: Team = Depends(require_team), db: Session = Depends(get_db)):
-    tablero = _tablero_de(team.proposal)
+    tablero = tablero_de(team.proposal)
     estado = _estado(tablero, db, team) if tablero else None
     db.commit()   # por si se acaba de crear la ficha de un equipo nuevo
     return {"board": estado}
@@ -223,11 +254,13 @@ def board_for_team(team: Team = Depends(require_team), db: Session = Depends(get
 @router.post("/game/board/turn")
 def start_turn(team: Team = Depends(require_team), db: Session = Depends(get_db)):
     """Empieza un turno (o devuelve el que el equipo tenga a medias)."""
-    tablero = _tablero_del_equipo(team)
+    tablero = tablero_del_equipo(team)
     if _turno_abierto(tablero, team.id) is None:
         if tablero.finished_at is not None:
             raise HTTPException(status_code=409, detail="El tablero ya ha terminado.")
-        ficha = _ficha(tablero, team, db)
+        if especiales.hay_pendiente(tablero, team):
+            raise HTTPException(status_code=409, detail="Antes de jugar otro turno, terminad lo que tenéis pendiente.")
+        ficha = ficha_de(tablero, team, db)
         if _turnos_libres(tablero, ficha) <= 0:
             raise HTTPException(status_code=409, detail="No os quedan turnos en esta sesión.")
         pregunta = _elegir_pregunta(tablero, team, ficha, db)
@@ -240,12 +273,12 @@ def start_turn(team: Team = Depends(require_team), db: Session = Depends(get_db)
                                        start_position=ficha.position, started_at=_ahora()))
         db.commit()
     db.refresh(tablero)
-    return {"board": _guardar_estado(tablero, db, team)}
+    return {"board": guardar_estado(tablero, db, team)}
 
 
 @router.post("/game/board/turn/answer")
 def answer_turn(datos: BoardAnswerIn, team: Team = Depends(require_team), db: Session = Depends(get_db)):
-    tablero = _tablero_del_equipo(team)
+    tablero = tablero_del_equipo(team)
     turno = next((t for t in tablero.turns if t.id == datos.turn_id and t.team_id == team.id), None)
     if turno is None:
         raise HTTPException(status_code=404, detail="Turno no encontrado.")
@@ -255,29 +288,27 @@ def answer_turn(datos: BoardAnswerIn, team: Team = Depends(require_team), db: Se
     if datos.selected_index >= len(textos_de_opciones(pregunta.options_json)):
         raise HTTPException(status_code=422, detail="Esa opción no existe en la pregunta.")
 
-    ficha = _ficha(tablero, team, db)
+    ficha = ficha_de(tablero, team, db)
     turno.selected_index = datos.selected_index
     turno.correct = datos.selected_index == pregunta.correct_option_index
     turno.confidence = datos.confidence
     turno.answered_at = _ahora()
     # El avance no depende del semáforo: la seguridad no se usa para correr más
     if turno.correct and tablero.finished_at is None:
-        turno.advanced = _llegar(tablero, ficha, tablero.advance)
-    # Fichas de ayuda: una cada 3 respuestas bien calibradas seguidas
-    ficha_nueva = False
-    if bien_calibrada(turno.confidence, turno.correct):
-        ficha.streak += 1
-        if ficha.streak >= SEGUIDAS_PARA_FICHA:
-            ficha.help_tokens += 1
-            ficha.streak = 0
-            ficha_nueva = True
-    else:
-        ficha.streak = 0
-    _comprobar_final(tablero, db)
+        turno.advanced = llegar(tablero, ficha, tablero.advance)
+    ficha_nueva = anotar_calibracion(ficha, turno.confidence, turno.correct)
+    comprobar_final(tablero, db)
     casilla = _casillas(tablero)[ficha.position]
-    if (turno.advanced and casilla["type"] == "help" and ficha.help_tokens > 0
-            and tablero.finished_at is None and _por_detras(tablero, ficha, db)):
+    sigue = turno.advanced and tablero.finished_at is None
+    if sigue and casilla["type"] == "help" and ficha.help_tokens > 0 and _por_detras(tablero, ficha, db):
         turno.help_pending = True
+    elif sigue and casilla["type"] == "duel" and rivales(tablero, ficha, db):
+        turno.duel_pending = True
+    elif sigue and casilla["type"] == "explain":
+        especiales.abrir_explicacion(tablero, team, db)
+    # Rebote: lo que falla un equipo que juega desde una casilla de Rebote, otro lo puede coger
+    if not turno.correct and _casillas(tablero)[min(turno.start_position, tablero.length)]["type"] == "rebound":
+        especiales.abrir_rebote(tablero, turno)
     db.commit()
     db.refresh(tablero)
     return {
@@ -289,18 +320,18 @@ def answer_turn(datos: BoardAnswerIn, team: Team = Depends(require_team), db: Se
         "advanced": turno.advanced,
         "landed": casilla["type"],
         "help_token_earned": ficha_nueva,
-        "board": _guardar_estado(tablero, db, team),
+        "board": guardar_estado(tablero, db, team),
     }
 
 
 @router.post("/game/board/help")
 def give_help(datos: BoardHelpIn, team: Team = Depends(require_team), db: Session = Depends(get_db)):
     """Casilla de Ayuda: regalar una ficha a un equipo que va por detrás (los dos avanzan 1) o seguir."""
-    tablero = _tablero_del_equipo(team)
+    tablero = tablero_del_equipo(team)
     turno = next((t for t in tablero.turns if t.id == datos.turn_id and t.team_id == team.id), None)
     if turno is None or not turno.help_pending:
         raise HTTPException(status_code=409, detail="No hay ninguna ayuda pendiente.")
-    ficha = _ficha(tablero, team, db)
+    ficha = ficha_de(tablero, team, db)
     if datos.team_id is not None:
         destino = next((f for f in _por_detras(tablero, ficha, db) if f.team_id == datos.team_id), None)
         if destino is None:
@@ -308,21 +339,21 @@ def give_help(datos: BoardHelpIn, team: Team = Depends(require_team), db: Sessio
         if ficha.help_tokens <= 0:
             raise HTTPException(status_code=409, detail="No os quedan fichas de ayuda.")
         ficha.help_tokens -= 1
-        _llegar(tablero, destino, 1)
-        _llegar(tablero, ficha, 1)
+        llegar(tablero, destino, 1)
+        llegar(tablero, ficha, 1)
         turno.help_to_team_id = destino.team_id
-        _comprobar_final(tablero, db)
+        comprobar_final(tablero, db)
     turno.help_pending = False
     db.commit()
     db.refresh(tablero)
-    return {"board": _guardar_estado(tablero, db, team)}
+    return {"board": guardar_estado(tablero, db, team)}
 
 
 # ================= DOCENTE ================= #
 
 @router.get("/teacher/proposals/{proposal_id}/board")
 def teacher_board(proposal_id: int, teacher: User = Depends(require_teacher), db: Session = Depends(get_db)):
-    tablero = _tablero_de(get_owned_proposal(proposal_id, teacher, db))
+    tablero = tablero_de(get_owned_proposal(proposal_id, teacher, db))
     estado = _estado(tablero, db) if tablero else None
     db.commit()
     return {"board": estado}
@@ -331,7 +362,7 @@ def teacher_board(proposal_id: int, teacher: User = Depends(require_teacher), db
 @router.post("/teacher/proposals/{proposal_id}/board", status_code=201)
 def create_board(proposal_id: int, datos: BoardIn, teacher: User = Depends(require_teacher), db: Session = Depends(get_db)):
     partida = get_owned_proposal(proposal_id, teacher, db)
-    if _tablero_de(partida) is not None:
+    if tablero_de(partida) is not None:
         raise HTTPException(status_code=409, detail="Esta partida ya tiene tablero. Bórralo antes de crear otro.")
     if not partida.areas:
         raise HTTPException(status_code=409, detail="Crea antes las áreas de la partida: el camino se pinta con ellas.")
@@ -344,24 +375,26 @@ def create_board(proposal_id: int, datos: BoardIn, teacher: User = Depends(requi
     db.add(tablero)
     db.commit()
     db.refresh(tablero)
-    return {"board": _guardar_estado(tablero, db)}
+    return {"board": guardar_estado(tablero, db)}
 
 
 @router.post("/teacher/proposals/{proposal_id}/board/session")
 def new_session(proposal_id: int, teacher: User = Depends(require_teacher), db: Session = Depends(get_db)):
     """Nueva sesión: cada equipo recupera sus turnos de sesión."""
-    tablero = _tablero_de(get_owned_proposal(proposal_id, teacher, db))
+    tablero = tablero_de(get_owned_proposal(proposal_id, teacher, db))
     if tablero is None:
         raise HTTPException(status_code=404, detail="Esta partida no tiene tablero.")
+    especiales.caducar_duelos(tablero, db)
     tablero.session += 1
+    comprobar_final(tablero, db)
     db.commit()
     db.refresh(tablero)
-    return {"board": _guardar_estado(tablero, db)}
+    return {"board": guardar_estado(tablero, db)}
 
 
 @router.delete("/teacher/proposals/{proposal_id}/board", status_code=204)
 def delete_board(proposal_id: int, teacher: User = Depends(require_teacher), db: Session = Depends(get_db)):
-    tablero = _tablero_de(get_owned_proposal(proposal_id, teacher, db))
+    tablero = tablero_de(get_owned_proposal(proposal_id, teacher, db))
     if tablero is None:
         raise HTTPException(status_code=404, detail="Esta partida no tiene tablero.")
     db.delete(tablero)

@@ -94,6 +94,8 @@ export default function TableroDocente({ partida }) {
                         <span>{t('tablero.metaAvance', { n: tablero.advance })}</span>
                         <span>{t('tablero.metaTurnos', { n: tablero.turns_per_session })}</span>
                         {tablero.mode === 'coop' && <span>{t('tablero.metaLimite', { n: tablero.turn_limit })}</span>}
+                        <span>{t('tablero.metaDuelos', { n: tablero.teacher.duels_open })}</span>
+                        <span>{t('tablero.metaRebotes', { n: tablero.teacher.rebounds_waiting })}</span>
                     </div>
                     <Resultado tablero={tablero} />
                     <div className="qz-acciones" style={{ margin: '1rem 0 1.4rem' }}>
@@ -103,6 +105,29 @@ export default function TableroDocente({ partida }) {
                         <BotonConfirmar pregunta={t('tablero.borrarPregunta')} onConfirmar={() => hacer(() => api.delete(url))}>{t('tablero.borrar')}</BotonConfirmar>
                     </div>
                     <p className="qz-ayuda">{t('tablero.nuevaSesionAyuda')}</p>
+                    <h3 className="lm-sub">{t('tablero.explicacionesTitulo')}</h3>
+                    {tablero.teacher.explains_pending.length === 0
+                        ? <p className="qz-vacio">{t('tablero.explicacionesNinguna')}</p>
+                        : (
+                            <ul className="qz-explicaciones">
+                                {tablero.teacher.explains_pending.map((e) => (
+                                    <li key={e.id} className="qz-explicacion">
+                                        <p className="qz-dato">{t('tablero.explicacionDe', { equipo: e.team_name })}</p>
+                                        <p><strong>{e.question}</strong> · {t('tablero.correctaEs', { opcion: e.correct })}</p>
+                                        <blockquote className="qz-cita">{e.text}</blockquote>
+                                        <div className="qz-acciones">
+                                            <button type="button" className="lm-btn" disabled={ocupado} onClick={() => hacer(() => api.post(`${url}/explains/${e.id}`, { accept: true }))}>
+                                                {t('tablero.darPorBuena')}
+                                            </button>
+                                            <button type="button" className="lm-btn-ghost" disabled={ocupado} onClick={() => hacer(() => api.post(`${url}/explains/${e.id}`, { accept: false }))}>
+                                                {t('tablero.noDarPorBuena')}
+                                            </button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    <h3 className="lm-sub">{t('tablero.fichasTitulo')}</h3>
                     <Fichas tablero={tablero} conTurnos />
                     <h3 className="lm-sub">{t('tablero.elCamino')}</h3>
                     <Camino tablero={tablero} />
