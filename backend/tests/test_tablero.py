@@ -35,8 +35,9 @@ def _turno(client, h, acierto=True, confianza="high"):
 def test_camino():
     camino = construir_camino(30, [10, 11, 12], random.Random(1))
     assert len(camino) == 31 and camino[0]["type"] == "start" and camino[-1]["type"] == "goal"
-    especiales = [c["type"] for c in camino if c["type"] in ("help", "pause")]
-    assert 5 <= len(especiales) <= 6 and set(especiales) == {"help", "pause"}   # una cada 4 o 5 normales
+    especiales = [c["type"] for c in camino if c["type"] not in ("start", "goal", "area")]
+    # Una cada 4 o 5 normales, y salen los cinco mundos
+    assert 5 <= len(especiales) <= 6 and set(especiales) == {"duel", "rebound", "help", "explain", "pause"}
     assert {c["area_id"] for c in camino if c["type"] == "area"} == {10, 11, 12}   # salen todas las áreas
     assert camino[-2]["type"] == "area"                                             # no hay especial justo antes de la meta
     assert bien_calibrada("high", True) and bien_calibrada("low", False)
@@ -193,3 +194,186 @@ def test_equipo_nuevo_y_pregunta_retirada(client, docente, crear_partida):
     # Borrar la partida borra el tablero con ella
     assert client.delete(f"/api/teacher/proposals/{pid}", headers=docente).status_code == 204
     assert e["pin"]
+
+
+# ---------------- Fase 4b: Duelo, Rebote y Explica ---------------- #
+
+def _camino_de_prueba(pid, especiales):
+    """Deja todo el camino con casillas normales salvo las especiales indicadas {posición: tipo}."""
+    from app.core.database import SessionLocal
+    from app.domains.tablero.models import Board
+    import json
+    with SessionLocal() as db:
+        tablero = db.query(Board).filter(Board.proposal_id == pid).one()
+        celdas = json.loads(tablero.cells_json)
+        area = next(c["area_id"] for c in celdas if c["type"] == "area")
+        nuevas = [celdas[0]] + [{"type": "area", "area_id": area}] * (len(celdas) - 2) + [celdas[-1]]
+        for pos, tipo in especiales.items():
+            nuevas[pos] = {"type": tipo}
+        tablero.cells_json = json.dumps(nuevas)
+        db.commit()
+
+
+def _tres_equipos(client, docente, crear_partida):
+    """Partida con Rayos, Truenos y Nubes; preguntas aprobadas de Rayos y de Nubes (correcta: «sí»)."""
+    m = crear_partida()
+    pid = m["partida"]["id"]
+    e = client.post("/api/teacher/teams", json={"name": "Nubes", "proposal_id": pid}, headers=docente).json()
+    s = client.post("/api/auth/team/login", json={"pin": e["pin"]}).json()
+    m["equipos"].append({"id": e["id"], "headers": {"Authorization": f"Bearer {s['access_token']}"}})
+    _banco(client, docente, m, 3, equipo=0)
+    _banco(client, docente, m, 3, equipo=2)
+    return m, pid
+
+
+def _responder(client, h, ruta, campo, ident, acierto=True, confianza="high"):
+    r = client.post(ruta, json={campo: ident, "selected_index": 1 if acierto else 0, "confidence": confianza}, headers=h)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_duelo(client, docente, crear_partida):
+    m, pid = _tres_equipos(client, docente, crear_partida)
+    url = f"/api/teacher/proposals/{pid}/board"
+    client.post(url, json={"length": 20, "advance": 1, "turns_per_session": 10}, headers=docente)
+    _camino_de_prueba(pid, {1: "duel"})
+    rayos, truenos, nubes = (e["headers"] for e in m["equipos"])
+
+    r = _turno(client, truenos, confianza="medium")                     # cae en el Duelo
+    turno = r["board"]["me"]["turn"]
+    assert r["landed"] == "duel" and turno["duel_pending"] is True
+    assert {x["team_name"] for x in turno["rivals"]} == {"Rayos", "Nubes"}
+    assert client.post("/api/game/board/turn", headers=truenos).json()["board"]["me"]["turn"]["id"] == turno["id"]
+    assert client.post("/api/game/board/duel", json={"turn_id": turno["id"], "team_id": 99999}, headers=truenos).status_code == 422
+    b = client.post("/api/game/board/duel", json={"turn_id": turno["id"], "team_id": m["equipos"][0]["id"]}, headers=truenos).json()["board"]
+    duelo = b["me"]["duel"]
+    assert duelo["role"] == "challenger" and duelo["opponent"] == "Rayos"
+    assert "correct_option_index" not in duelo["question"]
+    assert duelo["question"]["author"] == "Nubes"                       # de un tercero: ni del retador ni del retado
+    assert client.post("/api/game/board/turn", headers=truenos).status_code == 409   # antes, el duelo
+
+    # El retador responde: no ve la correcta hasta que responda el retado
+    r = _responder(client, truenos, "/api/game/board/duel/answer", "duel_id", duelo["id"], confianza="medium")
+    assert r["resolved"] is False and "correct_option_index" not in r
+    assert r["board"]["me"]["duels_waiting"] == ["Rayos"]
+    # El retado lo ve al entrar y responde (no gasta turno)
+    vr = client.get("/api/game/board", headers=rayos).json()["board"]["me"]
+    assert vr["duel"]["role"] == "rival" and vr["duel"]["opponent"] == "Truenos" and vr["turns_left"] == 10
+    assert client.post("/api/game/board/turn", headers=rayos).status_code == 409
+    r = _responder(client, rayos, "/api/game/board/duel/answer", "duel_id", vr["duel"]["id"], acierto=False, confianza="medium")
+    assert r["resolved"] is True and r["correct"] is False and r["correct_option_index"] == 1
+    assert r["result"] == {"id": duelo["id"], "status": "done", "role": "rival", "opponent": "Truenos", "mine": False, "theirs": True}
+    pos = {p["team_name"]: p["position"] for p in r["board"]["pieces"]}
+    assert pos == {"Rayos": 0, "Truenos": 2, "Nubes": 0}                # acertó el retador: avanza 1
+    vt = client.get("/api/game/board", headers=truenos).json()["board"]["me"]
+    assert vt["duels_recent"][0]["mine"] is True and vt["duels_waiting"] == []
+
+
+def test_duelo_caduca_con_la_sesion_nueva(client, docente, crear_partida):
+    m, pid = _tres_equipos(client, docente, crear_partida)
+    url = f"/api/teacher/proposals/{pid}/board"
+    client.post(url, json={"length": 20, "advance": 1, "turns_per_session": 10}, headers=docente)
+    _camino_de_prueba(pid, {1: "duel"})
+    truenos = m["equipos"][1]["headers"]
+    turno = _turno(client, truenos, confianza="medium")["board"]["me"]["turn"]
+    client.post("/api/game/board/duel", json={"turn_id": turno["id"], "team_id": m["equipos"][2]["id"]}, headers=truenos)
+    b = client.post(f"{url}/session", headers=docente).json()["board"]
+    assert b["teacher"]["duels_open"] == 0
+    assert {p["team_name"]: p["position"] for p in b["pieces"]}["Truenos"] == 2     # el retador avanza 1
+    assert client.get("/api/game/board", headers=truenos).json()["board"]["me"]["duel"] is None
+
+
+def test_rebote(client, docente, crear_partida):
+    m, pid = _tres_equipos(client, docente, crear_partida)
+    url = f"/api/teacher/proposals/{pid}/board"
+    client.post(url, json={"length": 20, "advance": 1, "turns_per_session": 10}, headers=docente)
+    _camino_de_prueba(pid, {1: "rebound"})
+    rayos, truenos, nubes = (e["headers"] for e in m["equipos"])
+
+    assert _turno(client, truenos, confianza="medium")["landed"] == "rebound"     # llega al Rebote
+    t = client.post("/api/game/board/turn", headers=truenos).json()["board"]["me"]["turn"]
+    assert t["start_cell"] == "rebound"
+    autor = t["question"]["author"]
+    _responder(client, truenos, "/api/game/board/turn/answer", "turn_id", t["id"], acierto=False, confianza="medium")
+    assert client.get(url, headers=docente).json()["board"]["teacher"]["rebounds_waiting"] == 1
+    # Quien la falló o quien la escribió no la puede coger
+    assert client.get("/api/game/board", headers=truenos).json()["board"]["me"]["can_take_rebound"] is False
+    escritor, otro = (rayos, nubes) if autor == "Rayos" else (nubes, rayos)
+    assert client.post("/api/game/board/rebound/take", headers=escritor).status_code == 409
+    me = client.get("/api/game/board", headers=otro).json()["board"]["me"]
+    assert me["rebounds_available"] == 1 and me["can_take_rebound"] is True
+    b = client.post("/api/game/board/rebound/take", headers=otro).json()["board"]["me"]
+    assert b["rebound"]["from"] == "Truenos" and "correct_option_index" not in b["rebound"]["question"] and b["turns_left"] == 10
+    assert client.post("/api/game/board/turn", headers=otro).status_code == 409    # antes, el rebote
+    r = _responder(client, otro, "/api/game/board/rebound/answer", "rebound_id", b["rebound"]["id"], confianza="medium")
+    assert (r["correct"], r["advanced"], r["board"]["me"]["position"]) == (True, 1, 1)
+    assert r["board"]["me"]["rebound"] is None and r["board"]["me"]["rebounds_available"] == 0
+
+
+def test_explica(client, docente, crear_partida):
+    m, pid = _tres_equipos(client, docente, crear_partida)
+    url = f"/api/teacher/proposals/{pid}/board"
+    client.post(url, json={"length": 20, "advance": 1, "turns_per_session": 10}, headers=docente)
+    _camino_de_prueba(pid, {1: "explain", 2: "explain"})
+    rayos, truenos = m["equipos"][0]["headers"], m["equipos"][1]["headers"]
+
+    # Truenos no tiene preguntas propias: la casilla no hace nada
+    r = _turno(client, truenos, confianza="medium")
+    assert r["landed"] == "explain" and r["board"]["me"]["explain"] is None
+
+    r = _turno(client, rayos, confianza="medium")
+    ex = r["board"]["me"]["explain"]
+    assert ex["question"]["text"].startswith("Pregunta 0-") and ex["question"]["correct_option_index"] == 1
+    assert client.post("/api/game/board/turn", headers=rayos).status_code == 409
+    assert client.post("/api/game/board/explain", json={"explain_id": ex["id"], "text": "corta"}, headers=rayos).status_code == 422
+    b = client.post("/api/game/board/explain", json={"explain_id": ex["id"], "text": "Es sí porque lo dice el libro de texto."}, headers=rayos).json()["board"]
+    assert b["me"]["explain"] is None and b["me"]["explains"][0]["status"] == "pending"
+    pendiente = client.get(url, headers=docente).json()["board"]["teacher"]["explains_pending"]
+    assert [(p["team_name"], p["correct"], p["text"]) for p in pendiente] == [("Rayos", "sí", "Es sí porque lo dice el libro de texto.")]
+    b = client.post(f"{url}/explains/{pendiente[0]['id']}", json={"accept": True}, headers=docente).json()["board"]
+    assert {p["team_name"]: p["position"] for p in b["pieces"]}["Rayos"] == 2 and b["teacher"]["explains_pending"] == []
+    assert client.post(f"{url}/explains/{pendiente[0]['id']}", json={"accept": False}, headers=docente).status_code == 409
+
+
+
+def test_explica_sin_escribir_y_no_aceptada(client, docente, crear_partida):
+    m, pid = _tres_equipos(client, docente, crear_partida)
+    url = f"/api/teacher/proposals/{pid}/board"
+    client.post(url, json={"length": 20, "advance": 1, "turns_per_session": 10}, headers=docente)
+    _camino_de_prueba(pid, {1: "explain", 2: "explain"})
+    rayos = m["equipos"][0]["headers"]
+    ex = _turno(client, rayos, confianza="medium")["board"]["me"]["explain"]
+    b = client.post("/api/game/board/explain", json={"explain_id": ex["id"], "text": None}, headers=rayos).json()["board"]
+    assert b["me"]["explain"] is None and b["me"]["explains"] == [] and b["me"]["position"] == 1
+    ex = _turno(client, rayos, confianza="medium")["board"]["me"]["explain"]
+    client.post("/api/game/board/explain", json={"explain_id": ex["id"], "text": "Una explicación suficiente."}, headers=rayos)
+    eid = client.get(url, headers=docente).json()["board"]["teacher"]["explains_pending"][0]["id"]
+    b = client.post(f"{url}/explains/{eid}", json={"accept": False}, headers=docente).json()["board"]
+    assert {p["team_name"]: p["position"] for p in b["pieces"]}["Rayos"] == 2          # se queda: nunca resta
+    me = client.get("/api/game/board", headers=rayos).json()["board"]["me"]
+    assert me["explains"][0]["status"] == "rejected"
+
+
+def test_borrar_equipo_con_duelos_rebotes_y_explicaciones(client, docente, crear_partida):
+    m, pid = _tres_equipos(client, docente, crear_partida)
+    url = f"/api/teacher/proposals/{pid}/board"
+    client.post(url, json={"length": 20, "advance": 1, "turns_per_session": 10}, headers=docente)
+    _camino_de_prueba(pid, {1: "duel", 2: "explain"})
+    rayos = m["equipos"][0]["headers"]
+    turno = _turno(client, rayos, confianza="medium")["board"]["me"]["turn"]
+    client.post("/api/game/board/duel", json={"turn_id": turno["id"], "team_id": m["equipos"][1]["id"]}, headers=rayos)
+    assert client.delete(f"/api/teacher/teams/{m['equipos'][1]['id']}", headers=docente).status_code == 204
+    b = client.get(url, headers=docente).json()["board"]
+    assert b["teacher"]["duels_open"] == 0 and [p["team_name"] for p in b["pieces"]] == ["Rayos", "Nubes"]
+    assert client.get("/api/game/board", headers=rayos).json()["board"]["me"]["duel"] is None
+
+
+def test_duelo_sin_retar(client, docente, crear_partida):
+    m, pid = _tres_equipos(client, docente, crear_partida)
+    client.post(f"/api/teacher/proposals/{pid}/board", json={"length": 20, "advance": 1, "turns_per_session": 10}, headers=docente)
+    _camino_de_prueba(pid, {1: "duel"})
+    truenos = m["equipos"][1]["headers"]
+    turno = _turno(client, truenos, confianza="medium")["board"]["me"]["turn"]
+    b = client.post("/api/game/board/duel", json={"turn_id": turno["id"], "team_id": None}, headers=truenos).json()["board"]
+    assert b["me"]["turn"] is None and b["me"]["duel"] is None and b["me"]["duels_waiting"] == []
+    assert client.post("/api/game/board/duel", json={"turn_id": turno["id"], "team_id": None}, headers=truenos).status_code == 409

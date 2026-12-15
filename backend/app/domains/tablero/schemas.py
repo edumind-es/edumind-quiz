@@ -2,6 +2,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from app.core.texto import Texto
 from app.domains.quiz.brujula import Confianza
 
 
@@ -24,3 +25,32 @@ class BoardHelpIn(BaseModel):
     """Casilla de Ayuda: a qué equipo se regala la ficha; ninguno = no regalarla."""
     turn_id: int
     team_id: Optional[int] = None
+
+
+class BoardDuelIn(BaseModel):
+    """Casilla de Duelo: a qué equipo se reta; ninguno = no retar."""
+    turn_id: int
+    team_id: Optional[int] = None
+
+
+class RespuestaIn(BaseModel):
+    selected_index: int = Field(ge=0, le=5)
+    confidence: Confianza
+
+
+class BoardDuelAnswerIn(RespuestaIn):
+    duel_id: int
+
+
+class BoardReboundAnswerIn(RespuestaIn):
+    rebound_id: int
+
+
+class BoardExplainIn(BaseModel):
+    """Casilla de Explica: el texto para la clase; sin texto = no explicar esta vez."""
+    explain_id: int
+    text: Optional[Texto(10, 500)] = None
+
+
+class ExplainReviewIn(BaseModel):
+    accept: bool

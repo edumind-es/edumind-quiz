@@ -145,6 +145,7 @@ from app.domains.team.router import router as team_router  # noqa: E402
 from app.domains.quiz.router import router as quiz_router  # noqa: E402
 from app.domains.datos.router import router as datos_router  # noqa: E402
 from app.domains.tablero.router import router as tablero_router  # noqa: E402
+from app.domains.tablero.especiales import rutas as tablero_especiales  # noqa: E402
 
 app.include_router(auth_router, prefix="/api")
 app.include_router(classroom_router, prefix="/api")
@@ -152,6 +153,7 @@ app.include_router(team_router, prefix="/api")
 app.include_router(quiz_router, prefix="/api")
 app.include_router(datos_router, prefix="/api")
 app.include_router(tablero_router, prefix="/api")
+app.include_router(tablero_especiales, prefix="/api")
 
 
 # ---------------- Frontend ---------------- #

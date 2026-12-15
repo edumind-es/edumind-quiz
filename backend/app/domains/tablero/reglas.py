@@ -2,8 +2,9 @@
 import random
 from typing import List, Optional
 
-# Casillas especiales de esta versión y su mundo. Duelo, Rebote y Explica llegan después.
-ESPECIALES = ("help", "pause")
+# Casillas especiales, una por mundo: Duelo (físico), Rebote (mental), Ayuda (social),
+# Explica (emocional) y Pausa (interior). Se intercalan en este orden.
+ESPECIALES = ("duel", "rebound", "help", "explain", "pause")
 # Una especial cada tantas casillas normales (se alterna 4 y 5)
 HUECOS = (4, 5)
 # Respuestas bien calibradas seguidas que dan una ficha de ayuda
