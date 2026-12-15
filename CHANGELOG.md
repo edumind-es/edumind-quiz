@@ -2,6 +2,41 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [1.5.0] — 2026-12-15
+
+Fase 4b del juego (ver [docs/DISENO_JUEGO.md](docs/DISENO_JUEGO.md), 5.4 y 5.5): las casillas
+de **Duelo**, **Rebote** y **Explica** en el tablero asíncrono. Con ellas, el camino tiene
+ya una casilla especial de cada uno de los cinco mundos.
+
+### Añadido
+- **Duelo** (mundo físico): el equipo que cae en la casilla puede retar a otro equipo o
+  pasar. Los dos responden la misma pregunta, escrita por un tercer equipo, y cada uno que
+  acierte avanza una casilla. El retado responde la próxima vez que entre, sin gastar
+  turno. El retador no ve la respuesta correcta hasta que responde el retado. Si el retado
+  no ha respondido cuando el docente marca una sesión nueva, el duelo caduca y el retador
+  avanza una casilla.
+- **Rebote** (mental): si un equipo falla la pregunta de un turno que empieza en una
+  casilla de Rebote, esa pregunta pasa a la **bandeja de rebotes**. Cualquier otro equipo
+  que no la escribiera puede cogerla (una por sesión y sin gastar turno) y, si acierta,
+  avanza una casilla.
+- **Explica** (emocional): el equipo recibe una de sus propias preguntas aprobadas y
+  escribe una explicación breve para la clase. El docente la valida en el panel: si la da
+  por buena, el equipo avanza una casilla. Si no, no pasa nada: nunca se resta.
+- Antes de jugar otro turno hay que terminar lo pendiente (responder el duelo o el rebote,
+  escribir la explicación).
+- Avisos en el tablero de cada equipo: duelos en espera y sus resultados, y en qué quedó
+  cada explicación.
+- En el panel del docente: explicaciones por validar, duelos abiertos y rebotes en la
+  bandeja.
+
+### Cambiado
+- Los tableros nuevos reparten las cinco casillas especiales. Los que ya existían conservan
+  su camino.
+
+### Al actualizar
+- La migración 0008 crea las tablas de duelos, rebotes y explicaciones y añade una columna
+  a los turnos. No toca los datos que ya había.
+
 ## [1.4.0] — 2026-12-14
 
 Fase 4a del juego (ver [docs/DISENO_JUEGO.md](docs/DISENO_JUEGO.md), sección 5): el
@@ -27,9 +62,6 @@ Fase 4a del juego (ver [docs/DISENO_JUEGO.md](docs/DISENO_JUEGO.md), sección 5)
   acierto o rojo con fallo).
 - El camino se lee también con lector de pantalla: es una lista numerada y cada casilla
   dice qué es y qué equipos están en ella.
-
-### Pendiente (fase 4b)
-- Las casillas de **Duelo**, **Rebote** y **Explica** todavía no salen en el camino.
 
 ### Al actualizar
 - La migración 0007 crea las tablas del tablero (`boards`, `board_pieces`, `board_turns`).

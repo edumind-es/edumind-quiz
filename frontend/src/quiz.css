@@ -256,3 +256,11 @@ a.lm-btn, a.lm-btn-ghost, .qz-barra__marca, a.qz-fila__titulo { text-decoration:
 .qz-modos { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .qz-modo { display: flex; gap: .6rem; align-items: flex-start; cursor: pointer; }
 .qz-modo input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; }
+.qz-casilla[data-especial="fisico"] { --c: var(--lm-fisico); border-width: 2px; border-top-width: 6px; border-color: var(--c); }
+.qz-casilla[data-especial="mental"] { --c: var(--lm-mental); border-width: 2px; border-top-width: 6px; border-color: var(--c); }
+.qz-casilla[data-especial="emocional"] { --c: var(--lm-emocional); border-width: 2px; border-top-width: 6px; border-color: var(--c); }
+/* Explicaciones por validar en el panel del docente */
+.qz-explicaciones { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; gap: .8rem; }
+.qz-explicacion { border: 1px solid var(--lm-rule); border-left: 4px solid var(--lm-emocional); padding: .8rem 1rem; }
+.qz-explicacion p { margin: 0 0 .4rem; }
+.qz-cita { margin: .4rem 0 .8rem; padding: .5rem .8rem; border-left: 2px solid var(--lm-ink); font-style: italic; }

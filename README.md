@@ -189,6 +189,12 @@ ChatGPT). Lo que ha comprobado el autor:
   flujo de extremo a extremo sin errores; una prueba en el navegador de las casillas de
   Pausa y de Ayuda, también al recargar con la ayuda pendiente; y el analizador de
   accesibilidad sin fallos en 38 pantallas y estados.
+- En la 1.5.0 (igual que la 1.1.0): 83 pruebas del backend (7 nuevas de Duelo, Rebote y
+  Explica, incluido borrar un equipo con duelos abiertos); el flujo de extremo a extremo
+  sin errores; un recorrido en el navegador por las tres casillas con tres equipos (retar,
+  responder como retador y como retado, coger un rebote, escribir y validar una
+  explicación) con el analizador de accesibilidad sin fallos en sus 11 pantallas; y el
+  analizador general sin fallos en 38 pantallas y estados.
 - Accesibilidad: contraste de todos los pares de color medido por cálculo, y el analizador
   axe-core (`e2e/accesibilidad.cjs`, WCAG 2.0-2.2 A y AA) sin fallos en 24 pantallas y
   estados. No sustituye a una prueba con personas que usen lector de pantalla.

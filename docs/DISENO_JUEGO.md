@@ -183,6 +183,19 @@ El avance **no depende del semáforo**: la seguridad no se usa para correr más.
 - **Explica:** el equipo escribe una explicación breve; el docente la valida desde su
   panel.
 
+**Cómo quedó en la 1.5.0 (asíncrono):**
+
+- **Rebote:** el efecto lo tiene la pregunta del turno que se juega **desde** una casilla de
+  Rebote. Puede coger el rebote cualquier otro equipo que no escribiera la pregunta: uno por
+  sesión y sin gastar turno.
+- **Explica:** como el tablero da a cada equipo preguntas de otros, al caer en la casilla se
+  le da una de sus **propias** preguntas aprobadas para explicarla. Si no tiene ninguna, la
+  casilla no hace nada.
+- **Duelo:** la pregunta la escribió un tercer equipo. El retador no ve la respuesta correcta
+  hasta que responde el retado, para que no pueda decírsela.
+- En el Duelo y el Rebote también se marca el semáforo, y la calibración cuenta para las
+  fichas de ayuda.
+
 ### 5.6 En directo (PDI)
 
 El docente proyecta el tablero. Los turnos van en orden y la clase ve todo a la vez.
@@ -266,8 +279,8 @@ tablero, marcador) pasan al modo **EDUmind-Alumno**. Las del docente siguen en L
 | **2** | Valorar preguntas (4.9), con resumen para el equipo autor y el docente | 1.2.0 |
 | **3** | Comodines (4.10) y tiempo opcional (4.11) | 1.3.0 |
 | **4a** | Tablero asíncrono en tablets (5.1-5.5): camino, turnos por sesión, carrera y cooperativo, casillas de Ayuda y Pausa, fichas de ayuda | 1.4.0 |
-| **4b** | Casillas de Duelo, Rebote y Explica en asíncrono (5.4-5.5) | 1.4.x |
-| **5** | Tablero en directo en la PDI y pulsadores (5.6, 6) | 1.5.0 |
+| **4b** | Casillas de Duelo, Rebote y Explica en asíncrono (5.4-5.5) | 1.5.0 |
+| **5** | Tablero en directo en la PDI y pulsadores (5.6, 6) | 1.6.0 |
 
 Cada fase se cierra como en la auditoría: pruebas del servidor, recorrido en navegador,
 análisis de accesibilidad, registro de cambios y despliegue con confirmación.

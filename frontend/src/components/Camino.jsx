@@ -9,7 +9,7 @@ function iniciales(nombre) {
 }
 
 // Mundo de cada casilla especial (docs/DISENO_JUEGO.md, 5.4)
-const MUNDO_ESPECIAL = { help: 'social', pause: 'interior' };
+const MUNDO_ESPECIAL = { duel: 'fisico', rebound: 'mental', help: 'social', explain: 'emocional', pause: 'interior' };
 
 // El camino del tablero: salida, casillas y meta, con las fichas encima.
 // Se lee en orden (es una lista numerada) y cada casilla dice qué es y quién está.
@@ -37,7 +37,7 @@ export default function Camino({ tablero, propio = null }) {
                             </span>
                         )}
                         <span className="qz-solo-lector">
-                            {c.type === 'area' || c.type === 'help' || c.type === 'pause' ? t('tablero.casillaN', { n: i }) + '. ' : ''}
+                            {c.type !== 'start' && c.type !== 'goal' ? t('tablero.casillaN', { n: i }) + '. ' : ''}
                             {fichas.length > 0 ? t('tablero.aqui', { equipos: fichas.map((f) => f.team_name).join(', ') }) : ''}
                         </span>
                     </li>
