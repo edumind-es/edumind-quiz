@@ -129,6 +129,7 @@ export default function TeamHome() {
                         {game.ready
                             ? <Link className="lm-btn" to="/team/game">{t('equipo.jugar')}</Link>
                             : <span className="qz-dato">{t('equipo.aunNo')}</span>}
+                        {game.has_board && <Link className="lm-btn" to="/team/board">{t('tablero.ir')}</Link>}
                         <Link className="lm-btn-ghost" to="/team/scoreboard">{t('equipo.verMarcador')}</Link>
                     </div>
                 </section>

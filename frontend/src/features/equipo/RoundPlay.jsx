@@ -10,13 +10,13 @@ const LETRA = (i) => String.fromCharCode(65 + i);
 const LUCES = ['high', 'medium', 'low'];
 
 // «Pregunta de Las Águilas», con el nombre del equipo destacado (el orden depende del idioma)
-function Autoria({ equipo }) {
+export function Autoria({ equipo }) {
     const [antes, despues = ''] = t('ronda.preguntaDe', { equipo: '\u0000' }).split('\u0000');
     return <>{antes}<b>{equipo}</b>{despues}</>;
 }
 
 // Color de un área: uno de los cinco mundos según su número (áreas seguidas, colores distintos)
-function Area({ nombre, id }) {
+export function Area({ nombre, id }) {
     if (!nombre) return null;
     return <span className="ea-area" data-mundo={(id ?? 0) % 5}>{nombre}</span>;
 }
@@ -40,7 +40,7 @@ function Avance({ ronda, actual }) {
     );
 }
 
-function Semaforo({ valor, alCambiar, bloqueado }) {
+export function Semaforo({ valor, alCambiar, bloqueado }) {
     return (
         <fieldset className="ea-semaforo">
             <legend>{t('brujula.pregunta')}</legend>

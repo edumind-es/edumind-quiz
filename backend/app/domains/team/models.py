@@ -14,3 +14,5 @@ class Team(Base):
     proposal = relationship("Proposal", back_populates="teams")
     proposals_submitted = relationship("QuestionProposal", back_populates="team", cascade="all, delete-orphan")
     rounds = relationship("GameRound", back_populates="team", cascade="all, delete-orphan")
+    board_pieces = relationship("BoardPiece", back_populates="team", cascade="all, delete-orphan")
+    board_turns = relationship("BoardTurn", back_populates="team", cascade="all, delete-orphan")

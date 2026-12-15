@@ -2,6 +2,39 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [1.4.0] — 2026-12-14
+
+Fase 4a del juego (ver [docs/DISENO_JUEGO.md](docs/DISENO_JUEGO.md), sección 5): el
+**Tablero de los Cinco Mundos** en modo asíncrono, para jugar desde las tablets.
+
+### Añadido
+- **Tablero** por partida, que crea el docente en la nueva sección 03 del panel. Elige el
+  modo (**carrera**: gana el primero en llegar; **cooperativo**: gana la clase si llegan
+  todas las fichas antes del límite de turnos, 15 por equipo por defecto), cuántas casillas
+  se avanzan al acertar (1, 2 o 3; 2 por defecto), el largo del camino (30 por defecto) y
+  los turnos de cada equipo por sesión.
+- **Turnos**: cada turno es una pregunta del área de la casilla, escrita por otro equipo y
+  sin repetir mientras se pueda. Se marca el semáforo y se anota la Brújula como en las
+  rondas. Al acertar se avanza; al fallar, la ficha se queda: nunca retrocede. El avance no
+  depende del semáforo. El turno se gasta al empezar, así que recargar no da turnos de más.
+- **Sesiones**: el docente marca «Nueva sesión» al empezar cada clase y cada equipo
+  recupera sus turnos. Nadie avanza más solo por estar más rato conectado.
+- **Casillas especiales** de esta versión: **Ayuda** (mundo social), donde el equipo puede
+  regalar una ficha de ayuda a un equipo que va por detrás y avanzan los dos, y **Pausa**
+  (mundo interior), con una respiración guiada de unos 20 segundos que no cambia nada del
+  juego.
+- **Fichas de ayuda**: una por cada 3 respuestas bien calibradas seguidas (verde con
+  acierto o rojo con fallo).
+- El camino se lee también con lector de pantalla: es una lista numerada y cada casilla
+  dice qué es y qué equipos están en ella.
+
+### Pendiente (fase 4b)
+- Las casillas de **Duelo**, **Rebote** y **Explica** todavía no salen en el camino.
+
+### Al actualizar
+- La migración 0007 crea las tablas del tablero (`boards`, `board_pieces`, `board_turns`).
+  No toca los datos que ya había. El tablero no entra todavía en la exportación de datos.
+
 ## [1.3.0] — 2026-12-14
 
 Fase 3 del juego (ver [docs/DISENO_JUEGO.md](docs/DISENO_JUEGO.md), 4.10 y 4.11): comodines y
