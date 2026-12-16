@@ -110,7 +110,7 @@ const paso = (m) => console.log('·', m);
   };
   await escribir(rayos, '¿Cuántos huesos tiene un adulto?', ['206', '106', '306'], 0);
   await rayos.getByLabel('Pista (opcional)').fill('Son más de doscientos.');   // comodín «Pista» (1.3.0)
-  await rayos.getByText('¿Cómo viaja vuestra pregunta').click();
+  await rayos.getByText('Así queda vuestra pregunta en la base de datos').waitFor();   // panel de código (1.5.1)
   await foto(rayos, '06-sala-equipo');
   await rayos.getByRole('button', { name: 'Enviar al docente' }).click();
   await rayos.getByText('Pregunta enviada').waitFor();

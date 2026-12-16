@@ -383,9 +383,9 @@ export default {
     'pregunta.faltaArea': 'Aukeratu galderaren arloa.',
     'pregunta.repetidas': 'Bi erantzun berdinak dira. Bakoitzak desberdina izan behar du.',
     'pregunta.noEnviada': 'Ezin izan da galdera bidali. Begiratu konexioa.',
-    'pregunta.comoViaja': 'Nola joaten da zuen galdera zerbitzariraino?',
-    'pregunta.comoViajaTexto': '«Bidali» sakatzean, nabigatzaileak testu hau bera bidaltzen dio zerbitzariari, JSON izeneko formatu batean idatzita. Begiratu: «options» atalean erantzunak bakarrik daude, eta «correct_option_index» atalak esaten du zein den zuzena, 0tik hasita zenbatuz. Nahita doaz bananduta: horrela, jokatzean, zerbitzariak erantzunak bidal ditzake zein den zuzena erakutsi gabe.',
-    'pregunta.datosEnviados': 'Bidaliko diren datuak',
+    'pregunta.filaTitulo': 'Horrela gordetzen da zuen galdera datu-basean',
+    'pregunta.filaTexto': 'Idatzi ahala eraikitzen da kode hau: «Bidali» sakatzean zerbitzariak «question_proposals» taulan gordeko duen errenkada da. Begiratu hiru gauzari. Erantzunak testu bakar batean gordetzen dira, «options_json» atalean. Zuzena bereizita doa, «correct_option_index» atalean, 0tik hasita zenbatuz: horrela, jokatzean, zerbitzariak erantzunak bidal ditzake zein den zuzena erakutsi gabe. Eta «status» «pending» egoeran hasten da irakasleak berrikusi arte. «id» zenbakia zerbitzariak jartzen du gordetzean.',
+    'pregunta.filaEtiqueta': 'question_proposals taulako errenkada',
 
     // --- Taldeak: txanda ---
     'ronda.noEmpieza': 'Ezin izan da txanda hasi.',

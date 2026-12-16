@@ -382,9 +382,9 @@ export default {
     'pregunta.faltaArea': 'Choose the topic for the question.',
     'pregunta.repetidas': 'Two answers are the same. Each one must be different.',
     'pregunta.noEnviada': 'The question could not be sent. Check the connection.',
-    'pregunta.comoViaja': 'How does your question travel to the server?',
-    'pregunta.comoViajaTexto': 'When you press "Send", the browser sends exactly this text to the server, written in a format called JSON. Notice that "options" holds only the answers, and "correct_option_index" says which one is correct, counting from 0. They are kept apart on purpose: that way, when you play, the server can send the answers without giving away which one is right.',
-    'pregunta.datosEnviados': 'Data that will be sent',
+    'pregunta.filaTitulo': 'This is how your question is stored in the database',
+    'pregunta.filaTexto': 'This code builds up as you type: it is the row the server will save in the "question_proposals" table when you press "Send". Notice three things. The answers are stored together as a single piece of text in "options_json". The correct one is kept apart, in "correct_option_index", counting from 0: that way, when you play, the server can send the answers without giving away which one is right. And "status" starts as "pending" until your teacher reviews it. The server sets the "id" when it saves.',
+    'pregunta.filaEtiqueta': 'Row in the question_proposals table',
 
     // --- Teams: round ---
     'ronda.noEmpieza': 'The round could not start.',
