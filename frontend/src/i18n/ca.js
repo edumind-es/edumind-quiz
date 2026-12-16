@@ -383,9 +383,9 @@ export default {
     'pregunta.faltaArea': "Trieu l'àrea de la pregunta.",
     'pregunta.repetidas': 'Hi ha dues respostes iguals. Cada una ha de ser diferent.',
     'pregunta.noEnviada': "No s'ha pogut enviar la pregunta. Comproveu la connexió.",
-    'pregunta.comoViaja': 'Com viatja la vostra pregunta fins al servidor?',
-    'pregunta.comoViajaTexto': "En prémer «Enviar», el navegador envia al servidor exactament aquest text, escrit en un format que es diu JSON. Fixeu-vos que «options» porta només les respostes i «correct_option_index» diu quina és la correcta començant a comptar des de 0. Van separades expressament: així, quan es juga, el servidor pot enviar les respostes sense descobrir quina és la bona.",
-    'pregunta.datosEnviados': "Dades que s'enviaran",
+    'pregunta.filaTitulo': 'Així queda la vostra pregunta a la base de dades',
+    'pregunta.filaTexto': "Aquest codi es va construint mentre escriviu: és la fila que el servidor desarà a la taula «question_proposals» quan premeu «Enviar». Fixeu-vos en tres coses. Les respostes es desen juntes com un sol text a «options_json». La correcta va a part, a «correct_option_index», començant a comptar des de 0: així, quan es juga, el servidor pot enviar les respostes sense descobrir quina és la bona. I «status» comença en «pending» fins que el vostre docent la revisi. L'«id» el posa el servidor en desar.",
+    'pregunta.filaEtiqueta': 'Fila de la taula question_proposals',
 
     // --- Equips: ronda ---
     'ronda.noEmpieza': "No s'ha pogut començar la ronda.",

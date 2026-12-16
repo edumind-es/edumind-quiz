@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [1.5.1] — 2026-12-16
+
+### Cambiado
+- **Vuelve el panel de código al escribir una pregunta.** Mientras el equipo escribe, a la
+  derecha del formulario (debajo en el móvil) se va construyendo la fila tal como quedará
+  guardada en la tabla `question_proposals`: las respuestas juntas en el texto
+  `options_json`, la correcta aparte en `correct_option_index` y `status` en `pending`.
+  Es la función didáctica de las primeras versiones, que había quedado escondida en un
+  desplegable cerrado bajo el botón «Enviar» y que enseñaba lo que se envía, no lo que se
+  guarda. El panel sigue a la vista al bajar por el formulario en pantallas anchas.
+
+### Al actualizar
+- Solo cambia el frontend: basta con compilarlo. El backend no cambia salvo el número de
+  versión.
+
 ## [1.5.0] — 2026-12-15
 
 Fase 4b del juego (ver [docs/DISENO_JUEGO.md](docs/DISENO_JUEGO.md), 5.4 y 5.5): las casillas

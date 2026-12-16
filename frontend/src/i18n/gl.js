@@ -382,9 +382,9 @@ export default {
     'pregunta.faltaArea': 'Escollede a área da pregunta.',
     'pregunta.repetidas': 'Hai dúas respostas iguais. Cada unha ten que ser distinta.',
     'pregunta.noEnviada': 'Non se puido enviar a pregunta. Comprobade a conexión.',
-    'pregunta.comoViaja': 'Como viaxa a vosa pregunta ata o servidor?',
-    'pregunta.comoViajaTexto': 'Ao premer «Enviar», o navegador mándalle ao servidor exactamente este texto, escrito nun formato chamado JSON. Fixádevos en que «options» leva só as respostas e «correct_option_index» di cal é a correcta empezando a contar en 0. Van separadas á mantenta: así, ao xogar, o servidor pode enviar as respostas sen descubrir cal é a boa.',
-    'pregunta.datosEnviados': 'Datos que se van enviar',
+    'pregunta.filaTitulo': 'Así queda a vosa pregunta na base de datos',
+    'pregunta.filaTexto': 'Este código vaise construíndo mentres escribides: é a fila que o servidor gardará na táboa «question_proposals» cando premades «Enviar». Fixádevos en tres cousas. As respostas gárdanse xuntas como un só texto en «options_json». A correcta vai á parte, en «correct_option_index», contando desde 0: así, ao xogar, o servidor pode enviar as respostas sen descubrir cal é a boa. E «status» comeza en «pending» ata que o voso docente a revise. O «id» pono o servidor ao gardar.',
+    'pregunta.filaEtiqueta': 'Fila da táboa question_proposals',
 
     // --- Equipos: rolda ---
     'ronda.noEmpieza': 'Non se puido comezar a rolda.',

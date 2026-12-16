@@ -129,6 +129,18 @@ a.qz-fila__titulo:hover { text-decoration: underline; }
 .qz-opcion-edit .lm-input { flex: 1; }
 pre.qz-json { font-family: var(--lm-mono); font-size: .82rem; background: var(--lm-paper); border: 1px solid var(--lm-rule); padding: .8rem; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: .6rem 0; }
 
+/* ---------- Formulario de pregunta + panel de código (fila de la base de datos) ---------- */
+.qz-con-codigo { display: grid; gap: 1.4rem; align-items: start; }
+.qz-codigo { border-top: 2px solid var(--lm-rule-strong); padding-top: .8rem; }
+.qz-codigo__titulo { margin: 0; font-size: 1rem; }
+.qz-codigo__tabla { margin: .3rem 0 0; font-family: var(--lm-mono); font-size: .78rem; color: var(--lm-ink-2); }
+.qz-codigo .qz-ayuda { margin: 0; }
+/* En pantalla ancha, a la derecha y siempre a la vista mientras se escribe */
+@media (min-width: 960px) {
+  .qz-con-codigo { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .qz-codigo { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+}
+
 /* ---------- Marcador para proyectar ---------- */
 .qz-marcador { min-height: 100vh; padding: 0 0 3rem; }
 .qz-marcador .lm-table { font-size: clamp(1.2rem, 2.6vw, 2.2rem); }

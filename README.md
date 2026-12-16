@@ -11,7 +11,7 @@ equipos juegan rondas corregidas en el servidor.
 de terceros. **En tu servidor:** se instala con una orden y los datos se quedan en el
 centro. **Software libre:** AGPL-3.0-or-later o EUPL-1.2.
 
-Versión del código: 1.3.0 · [Cambios](CHANGELOG.md) · [Instalar](docs/INSTALACION.md) ·
+Versión del código: 1.5.1 · [Cambios](CHANGELOG.md) · [Instalar](docs/INSTALACION.md) ·
 [Decisiones](DECISIONES.md) · [Privacidad](PRIVACY.md) · [Colaborar](CONTRIBUTING.md)
 
 Instancia del autor: <https://quiz.edumind.es> (puede ir por detrás de este repositorio).
