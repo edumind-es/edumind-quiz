@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: fsfe/reuse-action@v5
+      - uses: fsfe/reuse-action@v6
 
   # Aparte de las pruebas: una vulnerabilidad nueva en una dependencia pone este
   # trabajo en rojo sin ocultar si el código funciona.
