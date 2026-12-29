@@ -62,6 +62,11 @@ class Question(Base):
     origin_proposal = relationship("QuestionProposal", back_populates="questions")
     # Si la pregunta se retira, desaparece también de las rondas en las que estaba
     round_entries = relationship("RoundQuestion", back_populates="question", cascade="all, delete-orphan")
+    # Igual en el tablero: si la pregunta se retira, sus turnos desaparecen
+    board_turns = relationship("BoardTurn", back_populates="question", cascade="all, delete-orphan")
+    board_duels = relationship("BoardDuel", back_populates="question", cascade="all, delete-orphan")
+    board_rebounds = relationship("BoardRebound", back_populates="question", cascade="all, delete-orphan")
+    board_explains = relationship("BoardExplain", back_populates="question", cascade="all, delete-orphan")
 
 
 def _ahora():

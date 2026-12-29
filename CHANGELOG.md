@@ -2,6 +2,93 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [Sin publicar]
+
+### Cambiado
+- **La imagen Docker pasa a Python 3.15** (antes 3.12). Las pruebas del backend y la
+  auditoría de dependencias se ejecutan ahora con esa misma versión. Sin Docker sigue
+  valiendo Python 3.11 o superior.
+
+## [1.5.1] — 2026-12-16
+
+### Cambiado
+- **Vuelve el panel de código al escribir una pregunta.** Mientras el equipo escribe, a la
+  derecha del formulario (debajo en el móvil) se va construyendo la fila tal como quedará
+  guardada en la tabla `question_proposals`: las respuestas juntas en el texto
+  `options_json`, la correcta aparte en `correct_option_index` y `status` en `pending`.
+  Es la función didáctica de las primeras versiones, que había quedado escondida en un
+  desplegable cerrado bajo el botón «Enviar» y que enseñaba lo que se envía, no lo que se
+  guarda. El panel sigue a la vista al bajar por el formulario en pantallas anchas.
+
+### Al actualizar
+- Solo cambia el frontend: basta con compilarlo. El backend no cambia salvo el número de
+  versión.
+
+## [1.5.0] — 2026-12-15
+
+Fase 4b del juego (ver [docs/DISENO_JUEGO.md](docs/DISENO_JUEGO.md), 5.4 y 5.5): las casillas
+de **Duelo**, **Rebote** y **Explica** en el tablero asíncrono. Con ellas, el camino tiene
+ya una casilla especial de cada uno de los cinco mundos.
+
+### Añadido
+- **Duelo** (mundo físico): el equipo que cae en la casilla puede retar a otro equipo o
+  pasar. Los dos responden la misma pregunta, escrita por un tercer equipo, y cada uno que
+  acierte avanza una casilla. El retado responde la próxima vez que entre, sin gastar
+  turno. El retador no ve la respuesta correcta hasta que responde el retado. Si el retado
+  no ha respondido cuando el docente marca una sesión nueva, el duelo caduca y el retador
+  avanza una casilla.
+- **Rebote** (mental): si un equipo falla la pregunta de un turno que empieza en una
+  casilla de Rebote, esa pregunta pasa a la **bandeja de rebotes**. Cualquier otro equipo
+  que no la escribiera puede cogerla (una por sesión y sin gastar turno) y, si acierta,
+  avanza una casilla.
+- **Explica** (emocional): el equipo recibe una de sus propias preguntas aprobadas y
+  escribe una explicación breve para la clase. El docente la valida en el panel: si la da
+  por buena, el equipo avanza una casilla. Si no, no pasa nada: nunca se resta.
+- Antes de jugar otro turno hay que terminar lo pendiente (responder el duelo o el rebote,
+  escribir la explicación).
+- Avisos en el tablero de cada equipo: duelos en espera y sus resultados, y en qué quedó
+  cada explicación.
+- En el panel del docente: explicaciones por validar, duelos abiertos y rebotes en la
+  bandeja.
+
+### Cambiado
+- Los tableros nuevos reparten las cinco casillas especiales. Los que ya existían conservan
+  su camino.
+
+### Al actualizar
+- La migración 0008 crea las tablas de duelos, rebotes y explicaciones y añade una columna
+  a los turnos. No toca los datos que ya había.
+
+## [1.4.0] — 2026-12-14
+
+Fase 4a del juego (ver [docs/DISENO_JUEGO.md](docs/DISENO_JUEGO.md), sección 5): el
+**Tablero de los Cinco Mundos** en modo asíncrono, para jugar desde las tablets.
+
+### Añadido
+- **Tablero** por partida, que crea el docente en la nueva sección 03 del panel. Elige el
+  modo (**carrera**: gana el primero en llegar; **cooperativo**: gana la clase si llegan
+  todas las fichas antes del límite de turnos, 15 por equipo por defecto), cuántas casillas
+  se avanzan al acertar (1, 2 o 3; 2 por defecto), el largo del camino (30 por defecto) y
+  los turnos de cada equipo por sesión.
+- **Turnos**: cada turno es una pregunta del área de la casilla, escrita por otro equipo y
+  sin repetir mientras se pueda. Se marca el semáforo y se anota la Brújula como en las
+  rondas. Al acertar se avanza; al fallar, la ficha se queda: nunca retrocede. El avance no
+  depende del semáforo. El turno se gasta al empezar, así que recargar no da turnos de más.
+- **Sesiones**: el docente marca «Nueva sesión» al empezar cada clase y cada equipo
+  recupera sus turnos. Nadie avanza más solo por estar más rato conectado.
+- **Casillas especiales** de esta versión: **Ayuda** (mundo social), donde el equipo puede
+  regalar una ficha de ayuda a un equipo que va por detrás y avanzan los dos, y **Pausa**
+  (mundo interior), con una respiración guiada de unos 20 segundos que no cambia nada del
+  juego.
+- **Fichas de ayuda**: una por cada 3 respuestas bien calibradas seguidas (verde con
+  acierto o rojo con fallo).
+- El camino se lee también con lector de pantalla: es una lista numerada y cada casilla
+  dice qué es y qué equipos están en ella.
+
+### Al actualizar
+- La migración 0007 crea las tablas del tablero (`boards`, `board_pieces`, `board_turns`).
+  No toca los datos que ya había. El tablero no entra todavía en la exportación de datos.
+
 ## [1.3.0] — 2026-12-14
 
 Fase 3 del juego (ver [docs/DISENO_JUEGO.md](docs/DISENO_JUEGO.md), 4.10 y 4.11): comodines y

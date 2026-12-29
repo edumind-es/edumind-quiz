@@ -11,7 +11,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # --- 2) Imagen final -----------------------------------------------------------
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 LABEL org.opencontainers.image.title="EDUmind Quiz" \
       org.opencontainers.image.description="Quiz educativo en el que el alumnado escribe las preguntas. Sin datos del alumnado." \

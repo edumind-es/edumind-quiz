@@ -38,6 +38,7 @@ class Proposal(Base):
     teams = relationship("Team", back_populates="proposal", cascade="all, delete-orphan")
     areas = relationship("Area", back_populates="proposal", cascade="all, delete-orphan")
     rounds = relationship("GameRound", back_populates="proposal", cascade="all, delete-orphan")
+    boards = relationship("Board", back_populates="proposal", cascade="all, delete-orphan")
 
 class Area(Base):
     __tablename__ = "areas"

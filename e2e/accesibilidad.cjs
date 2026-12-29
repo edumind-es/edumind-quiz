@@ -108,6 +108,23 @@ const api = async (ruta, { metodo = 'GET', cuerpo, token, formulario } = {}) => 
   p = await contexto({ token: docente, role: 'teacher', name: usuario });
   await p.goto(BASE + `/teacher/game/${partida.id}`); await p.getByText('Clara: 1').waitFor(); await revisar(p, 'Docente · valoraciones de las preguntas');
 
+  // Tablero de los Cinco Mundos: el docente lo crea y un equipo juega un turno
+  const captura = async (pagina, nombre) => { if (process.env.CAPTURAS) await pagina.screenshot({ path: `${process.env.CAPTURAS}/${nombre}.png`, fullPage: true }); };
+  await p.getByRole('heading', { name: 'Tablero de los Cinco Mundos' }).waitFor(); await revisar(p, 'Docente · crear el tablero');
+  await p.getByLabel(/Cooperativo/).check(); await p.getByLabel('Turnos de cada equipo por sesión').fill('2');
+  await p.getByRole('button', { name: 'Crear el tablero' }).click(); await p.locator('.qz-camino').waitFor(); await revisar(p, 'Docente · tablero creado'); await captura(p, 'tablero-docente');
+  p = await contexto(sesionEquipo, 1024);
+  await p.goto(BASE + '/team'); await p.getByRole('link', { name: 'Ir al tablero' }).click(); await p.locator('.qz-camino').waitFor(); await revisar(p, 'Equipo · tablero'); await captura(p, 'tablero-equipo');
+  await p.getByRole('button', { name: 'Jugar un turno' }).click(); await p.locator('.ea-opcion').first().waitFor(); await revisar(p, 'Equipo · turno del tablero');
+  await p.locator('.ea-opcion').first().click(); await p.getByRole('button', { name: /Lo sabemos/ }).click(); await p.getByRole('button', { name: 'Responder' }).click();
+  await p.locator('.ea-correccion').waitFor(); await p.waitForTimeout(300); await revisar(p, 'Equipo · corrección del turno'); await captura(p, 'tablero-turno');
+  await p.getByRole('button', { name: 'Ver el tablero' }).click(); await p.locator('.qz-camino').waitFor();
+  p = await contexto(sesionEquipo, 390);
+  await p.goto(BASE + '/team/board'); await p.locator('.qz-camino').waitFor(); await revisar(p, 'Equipo · tablero (móvil)'); await captura(p, 'tablero-movil');
+  p = await contexto({ token: docente, role: 'teacher', name: usuario });
+  await p.goto(BASE + `/teacher/game/${partida.id}`); await p.locator('.qz-camino').waitFor();
+  await p.getByRole('button', { name: 'Nueva sesión' }).click(); await p.getByText('Sesión 2').waitFor(); await revisar(p, 'Docente · nueva sesión del tablero');
+
   await nav.close();
   await api('/teacher/account/delete', { metodo: 'POST', token: docente, cuerpo: { password: 'secreta123' } });
   if (total.length) {
