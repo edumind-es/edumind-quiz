@@ -8,6 +8,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 - **La imagen Docker pasa a Python 3.15** (antes 3.12). Las pruebas del backend y la
   auditoría de dependencias se ejecutan ahora con esa misma versión. Sin Docker sigue
   valiendo Python 3.11 o superior.
+- **El frontend de la imagen Docker se compila con Node 26** (antes 22). El lint, la
+  comprobación de traducciones, la compilación y `npm audit` del CI usan esa misma versión.
 
 ## [1.5.1] — 2026-12-16
 
