@@ -28,7 +28,7 @@ export default function QuestionForm({ equipoId, areas, numOpciones, propuesta =
         if (enfocarExplicacion) campoExplicacion.current?.focus();
     }, [enfocarExplicacion]);
 
-    // Esto es exactamente lo que se envía al servidor (se enseña en «¿Cómo viaja vuestra pregunta?»)
+    // Esto es exactamente lo que se envía al servidor
     const cuerpo = {
         area_id: Number(areaId) || null,
         question_text: enunciado.trim(),
@@ -36,6 +36,21 @@ export default function QuestionForm({ equipoId, areas, numOpciones, propuesta =
         correct_option_index: correcta,
         explanation: explicacion.trim(),
         hint: pista.trim() || null,
+    };
+
+    // Y así queda guardado en la tabla question_proposals (lo enseña el panel de código).
+    // options_json imita el json.dumps(…, ensure_ascii=False) de Python: lista en texto con «, »
+    const fila = {
+        id: propuesta?.id ?? null,
+        question_text: cuerpo.question_text,
+        options_json: `[${cuerpo.options.map((o) => JSON.stringify(o)).join(', ')}]`,
+        correct_option_index: cuerpo.correct_option_index,
+        explanation: cuerpo.explanation || null,
+        hint: cuerpo.hint,
+        status: 'pending',
+        teacher_feedback: propuesta?.teacher_feedback ?? null,
+        team_id: equipoId,
+        area_id: cuerpo.area_id,
     };
 
     // El borrador se guarda en este navegador mientras se escribe
@@ -76,64 +91,68 @@ export default function QuestionForm({ equipoId, areas, numOpciones, propuesta =
     };
 
     return (
-        <form className="qz-tarjeta qz-form" style={{ maxWidth: 'none' }} onSubmit={enviar}>
-            <h2 className="qz-h2">{propuesta ? t('pregunta.corregir') : t('pregunta.nueva')}</h2>
-            {propuesta?.teacher_feedback && <p className="qz-cita qz-cita--docente"><strong>{t('pregunta.comentarioDocente')}</strong>{propuesta.teacher_feedback}</p>}
-            <p className="qz-ayuda" style={{ margin: 0 }}>{t('pregunta.sinDatos')}</p>
-            {borrador && <p className="qz-ayuda" style={{ margin: 0 }} role="status">{t('pregunta.borradorRecuperado')}</p>}
-            <Aviso>{error}</Aviso>
+        <div className="qz-con-codigo">
+            <form className="qz-tarjeta qz-form" style={{ maxWidth: 'none' }} onSubmit={enviar}>
+                <h2 className="qz-h2">{propuesta ? t('pregunta.corregir') : t('pregunta.nueva')}</h2>
+                {propuesta?.teacher_feedback && <p className="qz-cita qz-cita--docente"><strong>{t('pregunta.comentarioDocente')}</strong>{propuesta.teacher_feedback}</p>}
+                <p className="qz-ayuda" style={{ margin: 0 }}>{t('pregunta.sinDatos')}</p>
+                {borrador && <p className="qz-ayuda" style={{ margin: 0 }} role="status">{t('pregunta.borradorRecuperado')}</p>}
+                <Aviso>{error}</Aviso>
 
-            <div>
-                <label className="lm-label" htmlFor="qf-area">{t('pregunta.area')}</label>
-                <select id="qf-area" className="lm-select" value={areaId} required onChange={(e) => setAreaId(e.target.value)}>
-                    <option value="">{t('pregunta.eligeArea')}</option>
-                    {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-                </select>
-            </div>
+                <div>
+                    <label className="lm-label" htmlFor="qf-area">{t('pregunta.area')}</label>
+                    <select id="qf-area" className="lm-select" value={areaId} required onChange={(e) => setAreaId(e.target.value)}>
+                        <option value="">{t('pregunta.eligeArea')}</option>
+                        {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                    </select>
+                </div>
 
-            <div>
-                <label className="lm-label" htmlFor="qf-texto">{t('pregunta.enunciado')}</label>
-                <textarea id="qf-texto" className="lm-textarea" value={enunciado} minLength={3} maxLength={500} required
-                    placeholder={t('pregunta.enunciadoEj')} onChange={(e) => setEnunciado(e.target.value)} />
-            </div>
+                <div>
+                    <label className="lm-label" htmlFor="qf-texto">{t('pregunta.enunciado')}</label>
+                    <textarea id="qf-texto" className="lm-textarea" value={enunciado} minLength={3} maxLength={500} required
+                        placeholder={t('pregunta.enunciadoEj')} onChange={(e) => setEnunciado(e.target.value)} />
+                </div>
 
-            <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'grid', gap: '.6rem' }}>
-                <legend className="lm-label">{t('pregunta.opciones')}</legend>
-                {opciones.map((opcion, i) => (
-                    <div key={i} className="qz-opcion-edit">
-                        <input className="lm-input" aria-label={t('pregunta.opcionN', { letra: LETRA(i) })} placeholder={t('pregunta.opcionN', { letra: LETRA(i) })}
-                            value={opcion} maxLength={200} required onChange={(e) => cambiarOpcion(i, e.target.value)} />
-                        <button type="button" className="lm-btn-ghost qz-marcar" aria-pressed={correcta === i} onClick={() => setCorrecta(i)}>
-                            {correcta === i ? t('pregunta.esLaCorrecta') : t('pregunta.marcarCorrecta')}
-                        </button>
-                    </div>
-                ))}
-            </fieldset>
+                <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'grid', gap: '.6rem' }}>
+                    <legend className="lm-label">{t('pregunta.opciones')}</legend>
+                    {opciones.map((opcion, i) => (
+                        <div key={i} className="qz-opcion-edit">
+                            <input className="lm-input" aria-label={t('pregunta.opcionN', { letra: LETRA(i) })} placeholder={t('pregunta.opcionN', { letra: LETRA(i) })}
+                                value={opcion} maxLength={200} required onChange={(e) => cambiarOpcion(i, e.target.value)} />
+                            <button type="button" className="lm-btn-ghost qz-marcar" aria-pressed={correcta === i} onClick={() => setCorrecta(i)}>
+                                {correcta === i ? t('pregunta.esLaCorrecta') : t('pregunta.marcarCorrecta')}
+                            </button>
+                        </div>
+                    ))}
+                </fieldset>
 
-            <div>
-                <label className="lm-label" htmlFor="qf-exp">{t('pregunta.explicacion')}</label>
-                <textarea id="qf-exp" ref={campoExplicacion} className="lm-textarea" value={explicacion} maxLength={1000} required aria-describedby="qf-exp-ayuda"
-                    placeholder={t('pregunta.explicacionEj')} onChange={(e) => setExplicacion(e.target.value)} />
-                <p id="qf-exp-ayuda" className="qz-ayuda">{t('pregunta.explicacionAyuda')}</p>
-            </div>
+                <div>
+                    <label className="lm-label" htmlFor="qf-exp">{t('pregunta.explicacion')}</label>
+                    <textarea id="qf-exp" ref={campoExplicacion} className="lm-textarea" value={explicacion} maxLength={1000} required aria-describedby="qf-exp-ayuda"
+                        placeholder={t('pregunta.explicacionEj')} onChange={(e) => setExplicacion(e.target.value)} />
+                    <p id="qf-exp-ayuda" className="qz-ayuda">{t('pregunta.explicacionAyuda')}</p>
+                </div>
 
-            <div>
-                <label className="lm-label" htmlFor="qf-pista">{t('pregunta.pista')}</label>
-                <input id="qf-pista" className="lm-input" value={pista} maxLength={300} aria-describedby="qf-pista-ayuda"
-                    placeholder={t('pregunta.pistaEj')} onChange={(e) => setPista(e.target.value)} />
-                <p id="qf-pista-ayuda" className="qz-ayuda">{t('pregunta.pistaAyuda')}</p>
-            </div>
+                <div>
+                    <label className="lm-label" htmlFor="qf-pista">{t('pregunta.pista')}</label>
+                    <input id="qf-pista" className="lm-input" value={pista} maxLength={300} aria-describedby="qf-pista-ayuda"
+                        placeholder={t('pregunta.pistaEj')} onChange={(e) => setPista(e.target.value)} />
+                    <p id="qf-pista-ayuda" className="qz-ayuda">{t('pregunta.pistaAyuda')}</p>
+                </div>
 
-            <div className="qz-acciones">
-                <button type="submit" className="lm-btn" disabled={enviando}>{enviando ? t('pregunta.enviando') : t('pregunta.enviar')}</button>
-                {alCancelar && <button type="button" className="lm-btn-ghost" onClick={alCancelar}>{t('comun.cancelar')}</button>}
-            </div>
+                <div className="qz-acciones">
+                    <button type="submit" className="lm-btn" disabled={enviando}>{enviando ? t('pregunta.enviando') : t('pregunta.enviar')}</button>
+                    {alCancelar && <button type="button" className="lm-btn-ghost" onClick={alCancelar}>{t('comun.cancelar')}</button>}
+                </div>
+            </form>
 
-            <details className="qz-desplegable">
-                <summary>{t('pregunta.comoViaja')}</summary>
-                <p className="qz-ayuda">{t('pregunta.comoViajaTexto')}</p>
-                <pre className="qz-json" aria-label={t('pregunta.datosEnviados')}><code>{JSON.stringify(cuerpo, null, 2)}</code></pre>
-            </details>
-        </form>
+            {/* Panel de código: la fila de la base de datos se construye mientras se escribe */}
+            <aside className="qz-codigo" aria-labelledby="qf-codigo-titulo">
+                <h3 id="qf-codigo-titulo" className="qz-codigo__titulo">{t('pregunta.filaTitulo')}</h3>
+                <p className="qz-codigo__tabla">question_proposals</p>
+                <pre className="qz-json" aria-label={t('pregunta.filaEtiqueta')}><code>{JSON.stringify(fila, null, 2)}</code></pre>
+                <p className="qz-ayuda">{t('pregunta.filaTexto')}</p>
+            </aside>
+        </div>
     );
 }

@@ -11,7 +11,7 @@ equipos juegan rondas corregidas en el servidor.
 de terceros. **En tu servidor:** se instala con una orden y los datos se quedan en el
 centro. **Software libre:** AGPL-3.0-or-later o EUPL-1.2.
 
-Versión del código: 1.3.0 · [Cambios](CHANGELOG.md) · [Instalar](docs/INSTALACION.md) ·
+Versión del código: 1.5.1 · [Cambios](CHANGELOG.md) · [Instalar](docs/INSTALACION.md) ·
 [Decisiones](DECISIONES.md) · [Privacidad](PRIVACY.md) · [Colaborar](CONTRIBUTING.md)
 
 Instancia del autor: <https://quiz.edumind.es> (puede ir por detrás de este repositorio).
@@ -184,6 +184,17 @@ ChatGPT). Lo que ha comprobado el autor:
   reinicia, al acabarse envía lo elegido o deja la pregunta sin responder); las hojas de
   los equipos impresas a PDF en gallego; y el analizador de accesibilidad sin fallos en
   31 pantallas y estados.
+- En la 1.4.0 (igual que la 1.1.0): 76 pruebas del backend (7 del tablero: camino,
+  permisos, turnos y sesiones, carrera, cooperativo, fichas de ayuda y equipos nuevos); el
+  flujo de extremo a extremo sin errores; una prueba en el navegador de las casillas de
+  Pausa y de Ayuda, también al recargar con la ayuda pendiente; y el analizador de
+  accesibilidad sin fallos en 38 pantallas y estados.
+- En la 1.5.0 (igual que la 1.1.0): 83 pruebas del backend (7 nuevas de Duelo, Rebote y
+  Explica, incluido borrar un equipo con duelos abiertos); el flujo de extremo a extremo
+  sin errores; un recorrido en el navegador por las tres casillas con tres equipos (retar,
+  responder como retador y como retado, coger un rebote, escribir y validar una
+  explicación) con el analizador de accesibilidad sin fallos en sus 11 pantallas; y el
+  analizador general sin fallos en 38 pantallas y estados.
 - Accesibilidad: contraste de todos los pares de color medido por cálculo, y el analizador
   axe-core (`e2e/accesibilidad.cjs`, WCAG 2.0-2.2 A y AA) sin fallos en 24 pantallas y
   estados. No sustituye a una prueba con personas que usen lector de pantalla.

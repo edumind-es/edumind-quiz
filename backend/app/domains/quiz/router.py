@@ -108,6 +108,7 @@ def student_panel(team: Team = Depends(require_team), db: Session = Depends(get_
             "questions_per_round": partida.questions_per_round,
             "seconds_per_question": partida.seconds_per_question,
             "ready": partida_lista(areas),
+            "has_board": bool(partida.boards),
         },
         "areas": areas,
     }
