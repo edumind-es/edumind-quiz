@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [Sin publicar]
+
+### Cambiado
+- **La imagen Docker pasa a Python 3.15** (antes 3.12). Las pruebas del backend y la
+  auditoría de dependencias se ejecutan ahora con esa misma versión. Sin Docker sigue
+  valiendo Python 3.11 o superior.
+
 ## [1.5.1] — 2026-12-16
 
 ### Cambiado
