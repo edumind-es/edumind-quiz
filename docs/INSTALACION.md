@@ -163,7 +163,7 @@ docker compose down -v
 
 ## 2. Sin Docker
 
-Necesitas Python 3.11 o superior (mejor 3.12, que es con el que se prueba la imagen),
+Necesitas Python 3.11 o superior (mejor 3.15, que es con el que se prueba la imagen),
 Node.js 22 o superior (solo para compilar) y `git`.
 Los ejemplos usan `/opt/edumind_quiz` para el programa y `/var/lib/edumind_quiz` para
 los datos.
