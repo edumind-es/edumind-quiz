@@ -26,6 +26,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
   Como consecuencia, «PIN nuevo» cierra además las sesiones abiertas con el PIN anterior.
 - **Lo mismo para la sesión de una cuenta docente borrada**: además del número se comprueba
   el nombre de usuario que va firmado en la sesión.
+- **El borrador y los envíos pendientes de un equipo borrado ya no pasan al equipo nuevo
+  que recibe su número.** Se guardaban en el navegador solo por número de equipo
+  (`borrador_<equipo>`, `bandeja_<equipo>`): en un ordenador donde no se pulsó «Salir», el
+  equipo nuevo veía la pregunta a medio escribir del anterior y, al volver la red, enviaba
+  como suyas sus preguntas pendientes. Ahora el navegador guarda al lado una marca del
+  equipo real (`marca_<equipo>`, la huella del PIN que va firmada en la sesión) y, al entrar
+  con el PIN, borra lo que no sea de ese equipo. El mismo equipo que recarga o vuelve a
+  entrar lo conserva todo. Como consecuencia, tras «PIN nuevo» el equipo empieza sin
+  borrador ni pendientes en ese navegador. Prueba: `e2e/herencia.cjs`.
 
 ### Al actualizar
 - Sin cambios en la base de datos. Las sesiones de equipo abiertas dejan de valer: los

@@ -160,6 +160,14 @@ PW=/ruta/a/node_modules/playwright BASE=http://127.0.0.1:5173 API=http://127.0.0
   CAPTURAS=/tmp/capturas node e2e/flujo.cjs
 ```
 
+`e2e/herencia.cjs` comprueba aparte, con la app arrancada igual (no hace falta la base
+vacía), que un equipo nuevo que recibe el número de uno borrado no hereda en el navegador
+su borrador ni sus envíos pendientes, y que el mismo equipo sí los conserva:
+
+```bash
+PW=/ruta/a/node_modules/playwright BASE=http://127.0.0.1:5173 node e2e/herencia.cjs
+```
+
 ## Hecho con IA
 
 Este recurso se ha desarrollado con vibe coding con asistencia de IA (Claude Code y
