@@ -11,6 +11,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 - **El frontend de la imagen Docker se compila con Node 26** (antes 22). El lint, la
   comprobación de traducciones, la compilación y `npm audit` del CI usan esa misma versión.
 
+### Seguridad
+- **La sesión de un equipo borrado ya no vale para el equipo nuevo que recibe su número.**
+  Al borrar un aula, una partida o un equipo, SQLite reutiliza los números, y la sesión
+  antigua entraba sin PIN en el equipo nuevo, también si era de otra cuenta docente. La
+  sesión del equipo queda ligada al PIN con el que se entró y se comprueba en cada petición.
+  Como consecuencia, «PIN nuevo» cierra además las sesiones abiertas con el PIN anterior.
+- **Lo mismo para la sesión de una cuenta docente borrada**: además del número se comprueba
+  el nombre de usuario que va firmado en la sesión.
+
+### Al actualizar
+- Sin cambios en la base de datos. Las sesiones de equipo abiertas dejan de valer: los
+  equipos vuelven a entrar con su PIN. Las de docente siguen valiendo.
+
 ## [1.5.1] — 2026-12-16
 
 ### Cambiado

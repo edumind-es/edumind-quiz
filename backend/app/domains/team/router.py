@@ -8,7 +8,7 @@ from app.core.auth import require_teacher
 from app.core.config import MINUTOS_SESION_EQUIPO
 from app.core.database import get_db
 from app.core.limite import anotar_fallo, comprobar_bloqueo
-from app.core.security import create_access_token
+from app.core.security import create_access_token, huella_pin
 from app.domains.auth.models import User
 from app.domains.classroom.models import Classroom, Proposal
 from app.domains.classroom.router import get_owned_proposal
@@ -71,7 +71,8 @@ def rename_team(team_id: int, datos: TeamUpdate, teacher: User = Depends(require
 @router.post("/teacher/teams/{team_id}/pin")
 def regenerate_pin(team_id: int, teacher: User = Depends(require_teacher), db: Session = Depends(get_db)):
     """Cambia el PIN del equipo (por ejemplo, si lo ha visto otro equipo).
-    El PIN anterior deja de valer para entrar; las sesiones ya abiertas duran hasta caducar."""
+    El PIN anterior deja de valer para entrar y las sesiones abiertas con él se cierran:
+    el equipo vuelve a entrar con el PIN nuevo."""
     equipo = get_owned_team(team_id, teacher, db)
     equipo.access_pin = _pin_libre(db)
     db.commit()
@@ -96,6 +97,6 @@ def team_login(datos: TeamLogin, request: Request, db: Session = Depends(get_db)
         raise HTTPException(status_code=403, detail="Esta partida está archivada. Preguntad a vuestro maestro o maestra.")
 
     access_token = create_access_token(
-        {"sub": f"team:{team.id}", "role": "team", "team_id": team.id}, MINUTOS_SESION_EQUIPO
+        {"sub": f"team:{team.id}", "role": "team", "team_id": team.id, "pin": huella_pin(team.access_pin)}, MINUTOS_SESION_EQUIPO
     )
     return {"access_token": access_token, "token_type": "bearer", "team_id": team.id, "team_name": team.name, "proposal_id": team.proposal_id}

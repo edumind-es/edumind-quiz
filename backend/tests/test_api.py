@@ -5,7 +5,7 @@ import time
 import jwt
 import pytest
 
-from conftest import CONTRASENA, entrar
+from conftest import CONTRASENA, alta_docente, entrar, proponer
 
 
 def test_rutas_sin_doble_prefijo(client):
@@ -126,9 +126,11 @@ def test_pin_sin_huecos_libres_no_se_queda_colgado(client, docente, crear_partid
 # ---------------- Tokens y configuración ---------------- #
 
 def test_token_caducado_o_manipulado_se_rechaza(client, crear_partida):
-    from app.core.security import create_access_token
-    tid = crear_partida()["equipos"][0]["id"]
-    datos = {"sub": f"team:{tid}", "role": "team", "team_id": tid}
+    from app.core.security import create_access_token, huella_pin
+    equipo = crear_partida()["equipos"][0]
+    tid = equipo["id"]
+    sin_huella = {"sub": f"team:{tid}", "role": "team", "team_id": tid}
+    datos = {**sin_huella, "pin": huella_pin(equipo["pin"])}
 
     def estado(token):
         return client.get("/api/student/panel", headers={"Authorization": f"Bearer {token}"}).status_code
@@ -138,6 +140,9 @@ def test_token_caducado_o_manipulado_se_rechaza(client, crear_partida):
     assert estado(jwt.encode(datos, "otra-clave-distinta-de-mas-de-32-caracteres", algorithm="HS256")) == 401
     assert estado(jwt.encode(datos, "", algorithm="none")) == 401             # sin firma
     assert estado("no-es-un-token") == 401
+    # Sin la huella del PIN, o con la de otro PIN, el número del equipo no basta
+    assert estado(create_access_token(sin_huella, 5)) == 401
+    assert estado(create_access_token({**sin_huella, "pin": huella_pin("no-es-su-pin")}, 5)) == 401
 
 
 def test_duracion_de_sesiones_distinta_para_docente_y_equipo(client, docente, crear_partida):
@@ -248,3 +253,77 @@ def test_migraciones_base_nueva_y_base_anterior_adoptada(tmp_path):
         assert tuple(c.execute(text("SELECT questions_per_round, archived FROM proposals")).one()) == (10, 0)
         # …y cuentan como creadas hoy, para que no caduquen por sorpresa
         assert c.execute(text("SELECT date(created_at) = date('now') FROM proposals")).scalar() == 1
+
+
+# ---------------- Sesiones antiguas e identificadores reutilizados ---------------- #
+# SQLite vuelve a dar el número más alto que quedó libre. Una sesión antigua no debe
+# valer para el equipo (o la cuenta) nuevo que recibe ese mismo número.
+
+# Estas pruebas usan cuentas propias para no gastar el cupo de aulas de «maestra».
+
+def _contenido(cabeceras):
+    return jwt.decode(cabeceras["Authorization"].split()[1], options={"verify_signature": False})
+
+
+def test_sesion_de_equipo_borrado_no_entra_en_el_equipo_nuevo_con_el_mismo_id(client, crear_partida):
+    docente = alta_docente(client, "reutiliza1")
+    vieja = crear_partida(equipos=("Viejos",), cabeceras=docente)
+    sesion_vieja = vieja["equipos"][0]["headers"]
+    assert client.get("/api/student/panel", headers=sesion_vieja).status_code == 200
+    assert client.delete(f"/api/teacher/classrooms/{vieja['aula']['id']}", headers=docente).status_code == 204
+
+    nueva = crear_partida(equipos=("Nuevos",), cabeceras=docente)
+    assert nueva["equipos"][0]["id"] == vieja["equipos"][0]["id"]             # el número se ha reutilizado
+    assert client.get("/api/student/panel", headers=sesion_vieja).status_code == 401
+    assert client.get("/api/student/panel", headers=nueva["equipos"][0]["headers"]).status_code == 200
+
+
+def test_sesion_de_equipo_borrado_no_entra_en_el_aula_de_otra_docente(client, crear_partida):
+    docente, otra_docente = alta_docente(client, "reutiliza2"), alta_docente(client, "reutiliza3")
+    vieja = crear_partida(equipos=("Viejos",), cabeceras=docente)
+    sesion_vieja = vieja["equipos"][0]["headers"]
+    assert client.delete(f"/api/teacher/classrooms/{vieja['aula']['id']}", headers=docente).status_code == 204
+
+    ajena = crear_partida(equipos=("Ajenos",), cabeceras=otra_docente)
+    assert ajena["equipos"][0]["id"] == vieja["equipos"][0]["id"]
+    assert client.get("/api/student/panel", headers=sesion_vieja).status_code == 401
+    assert client.get("/api/game/scoreboard", headers=sesion_vieja).status_code == 401
+    assert proponer(client, {"headers": sesion_vieja}, ajena["areas"][0]).status_code == 401
+
+
+def test_sesion_de_equipo_borrado_no_entra_en_otro_equipo_de_la_misma_partida(client, crear_partida):
+    docente = alta_docente(client, "reutiliza4")
+    m = crear_partida(equipos=("Viejos",), cabeceras=docente)
+    viejo = m["equipos"][0]
+    assert client.delete(f"/api/teacher/teams/{viejo['id']}", headers=docente).status_code == 204
+    nuevo = client.post("/api/teacher/teams", json={"name": "Nuevos", "proposal_id": m["partida"]["id"]}, headers=docente).json()
+    assert nuevo["id"] == viejo["id"]
+    assert client.get("/api/student/panel", headers=viejo["headers"]).status_code == 401
+    assert client.get("/api/student/panel", headers=entrar(client, nuevo["pin"])).status_code == 200
+
+
+def test_sesion_de_cuenta_borrada_no_entra_en_la_cuenta_nueva_con_el_mismo_id(client):
+    vieja = alta_docente(client, "efimera")
+    assert client.post("/api/teacher/account/delete", json={"password": CONTRASENA}, headers=vieja).status_code == 204
+    nueva = alta_docente(client, "sucesora")
+    assert _contenido(nueva)["user_id"] == _contenido(vieja)["user_id"]       # el número se ha reutilizado
+    client.post("/api/teacher/classrooms", json={"name": "Aula de la sucesora"}, headers=nueva)
+    assert client.get("/api/teacher/classrooms", headers=vieja).status_code == 401
+    assert client.get("/api/teacher/classrooms", headers=nueva).status_code == 200
+
+
+def test_pin_nuevo_cierra_las_sesiones_abiertas_con_el_anterior(client, crear_partida):
+    docente = alta_docente(client, "reutiliza5")
+    equipo = crear_partida(equipos=("Rayos",), cabeceras=docente)["equipos"][0]
+    nuevo = client.post(f"/api/teacher/teams/{equipo['id']}/pin", headers=docente).json()["pin"]
+    assert client.get("/api/student/panel", headers=equipo["headers"]).status_code == 401
+    assert client.get("/api/student/panel", headers=entrar(client, nuevo)).status_code == 200
+
+
+def test_sesion_de_cuenta_borrada_no_vale_aunque_alguien_fabrique_otro_nombre(client):
+    """El token del docente lleva su nombre firmado: con otro nombre y el mismo número no entra."""
+    from app.core.security import create_access_token
+    h = alta_docente(client, "titular")
+    ajeno = create_access_token({"sub": "otro-nombre", "role": "teacher", "user_id": _contenido(h)["user_id"]}, 5)
+    assert client.get("/api/teacher/classrooms", headers={"Authorization": f"Bearer {ajeno}"}).status_code == 401
+    assert client.get("/api/teacher/classrooms", headers=h).status_code == 200
