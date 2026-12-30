@@ -1,4 +1,6 @@
 """Contraseñas (bcrypt) y tokens de sesión (JWT firmado con la SECRET_KEY)."""
+import hashlib
+import hmac
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -40,3 +42,17 @@ def decode_access_token(token: str) -> dict:
         return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
     except jwt.PyJWTError as error:
         raise TokenNoValido(str(error))
+
+
+def huella_pin(pin: str) -> str:
+    """Huella del PIN que viaja en el token del equipo (el PIN no se puede sacar de ella).
+
+    Liga la sesión al PIN con el que se entró y no solo al número del equipo: SQLite
+    reutiliza los números al borrar, y sin esto la sesión de un equipo borrado valdría
+    para el equipo nuevo que recibe su número. Dos equipos nunca comparten PIN."""
+    return hmac.new(SECRET_KEY.encode("utf-8"), f"pin:{pin}".encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+
+
+def misma_huella(a: object, b: str) -> bool:
+    """Compara dos huellas sin dar pistas por el tiempo que tarda."""
+    return isinstance(a, str) and hmac.compare_digest(a, b)

@@ -72,12 +72,19 @@ a.qz-fila__titulo:hover { text-decoration: underline; }
 .qz-datos { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 .qz-marca { font-family: var(--lm-mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase;
   border: 1.5px solid currentColor; padding: .15rem .45rem; white-space: nowrap; }
-.qz-marca--pending   { color: var(--lm-social-text); }
-.qz-marca--validated { color: var(--lm-emocional-text); }
-.qz-marca--returned  { color: var(--lm-fisico-text); }
+/* Colores de estado: dicen «bien», «mal» o «pendiente», no de qué mundo es algo.
+   Tienen variables propias porque cada zona pinta los mundos a su manera (en la del
+   equipo el físico es verde) y un estado no puede cambiar de significado con ellos.
+   Aquí, los de la zona docente (claro y noche); los del equipo, en alumno.css. */
+.qz-app { --qz-estado-bien: #3f6b2a; --qz-estado-mal: #a63a1f; --qz-estado-pendiente: #7d560e; }
+.qz-app [data-lm-theme="noche"] { --qz-estado-bien: #8cc26a; --qz-estado-mal: #f0795a; --qz-estado-pendiente: #f2bc55; }
+.qz-marca--pending   { color: var(--qz-estado-pendiente); }
+.qz-marca--validated { color: var(--qz-estado-bien); }
+.qz-marca--returned  { color: var(--qz-estado-mal); }
 .qz-marca--rejected  { color: var(--lm-ink-2); }
-.qz-marca--lista     { color: var(--lm-emocional-text); }
-.qz-marca--falta     { color: var(--lm-social-text); }
+.qz-marca--lista     { color: var(--qz-estado-bien); }
+.qz-marca--falta     { color: var(--qz-estado-pendiente); }
+.qz-aviso--error .lm-flag { color: var(--qz-estado-mal); border-color: var(--qz-estado-mal); }
 
 .qz-pin { font-family: var(--lm-mono); font-size: 1.15rem; font-weight: 600; letter-spacing: .18em; }
 
@@ -101,7 +108,7 @@ a.qz-fila__titulo:hover { text-decoration: underline; }
 .qz-opciones li b { font-family: var(--lm-mono); color: var(--lm-ink); }
 .qz-opciones li.qz-correcta { color: var(--lm-ink); font-weight: 600; }
 .qz-opciones li.qz-correcta::after { content: attr(data-marca); margin-left: auto; font-family: var(--lm-mono); font-size: .68rem;
-  text-transform: uppercase; color: var(--lm-emocional-text); border: 1.5px solid var(--lm-emocional-text); padding: 0 .4rem; align-self: center; }
+  text-transform: uppercase; color: var(--qz-estado-bien); border: 1.5px solid var(--qz-estado-bien); padding: 0 .4rem; align-self: center; }
 .qz-cita { border-left: 3px solid var(--lm-mental); padding: .2rem 0 .2rem .8rem; color: var(--lm-ink-2); font-size: .92rem; margin: 0 0 .8rem; }
 .qz-cita--docente { border-left-color: var(--lm-fisico); }
 .qz-cita strong { display: block; font-family: var(--lm-mono); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: var(--lm-ink); }
