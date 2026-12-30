@@ -17,6 +17,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
   con los colores de los mundos y la zona de equipo los cambia. Ahora los estados tienen
   variables propias (`--qz-estado-bien`, `--qz-estado-mal`, `--qz-estado-pendiente`): verde,
   rojo y ámbar en la zona de equipo; la zona docente se ve igual que antes.
+- **Botones de peligro en la zona de equipo.** «Descartar» (en los envíos pendientes) se
+  veía como un botón cualquiera, con texto negro y borde gris, porque el estilo de los
+  botones de esa zona pesaba más que el de peligro; y este apuntaba a un color de mundo,
+  que allí es verde. Ahora `.qz-peligro` y `.qz-btn-peligro` usan `--qz-estado-mal`: rojo
+  en la zona de equipo (contraste medido 6,47:1; 5,30:1 al pasar el ratón). La zona docente
+  se ve igual que antes.
 
 ### Seguridad
 - **La sesión de un equipo borrado ya no vale para el equipo nuevo que recibe su número.**
