@@ -76,6 +76,12 @@
   font-weight: 600; padding: .7rem 1.3rem;
 }
 .qz-app--alumno .lm-btn-ghost:hover { border-color: var(--lm-ink); }
+/* Botones de peligro («Descartar»): rojo del semáforo. Sin esto se quedaban como un botón
+   cualquiera, porque las dos reglas de arriba pesan más que .qz-peligro y .qz-btn-peligro. */
+.qz-app--alumno .qz-peligro, .qz-app--alumno .qz-peligro:hover { color: var(--qz-estado-mal); border-color: var(--qz-estado-mal); }
+.qz-app--alumno .qz-peligro:hover { background: var(--ea-rojo-suave); }
+.qz-app--alumno .qz-btn-peligro { background: var(--qz-estado-mal); }
+.qz-app--alumno .qz-btn-peligro:hover:not(:disabled) { background: #991b1b; }
 .qz-app--alumno .lm-input, .qz-app--alumno .lm-select, .qz-app--alumno .lm-textarea {
   border-radius: var(--ea-radio-sm); border: 2px solid var(--ea-borde); background: var(--ea-card); font-size: 1rem; padding: .7rem .9rem;
 }

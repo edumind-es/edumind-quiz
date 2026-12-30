@@ -4,10 +4,15 @@
 //  - bandeja de salida: preguntas terminadas que no se pudieron enviar; se
 //    envían solas al volver la conexión.
 // Se borra al enviarse y al pulsar «Salir».
+//
+// El número de equipo no basta para saber de quién es lo guardado: al borrar un
+// equipo, la base de datos reutiliza su número. Por eso se guarda al lado una marca
+// del equipo real y, al entrar con el PIN, lo que no sea de ese equipo se borra.
 import api from './api';
 
 const claveBorrador = (equipoId) => `borrador_${equipoId}`;
 const claveBandeja = (equipoId) => `bandeja_${equipoId}`;
+const claveMarca = (equipoId) => `marca_${equipoId}`;
 const MAX_EN_BANDEJA = 30;
 
 function leer(clave, porDefecto) {
@@ -21,6 +26,35 @@ function guardar(clave, valor) {
 }
 function quitar(clave) {
     try { localStorage.removeItem(clave); } catch { /* nada que quitar */ }
+}
+
+// Marca del equipo real: la huella del PIN que el servidor firma dentro de la sesión
+// (cambia con cada equipo aunque repita número, nombre y partida). No es el PIN ni
+// permite deducirlo sin la clave del servidor. Si la sesión no la trae (servidor
+// que aún no liga la sesión al PIN), se usa el nombre y la partida.
+function marcaDe({ token, name, proposalId }) {
+    try {
+        const datos = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        if (typeof datos.pin === 'string' && datos.pin) return `pin:${datos.pin}`;
+    } catch { /* sesión sin el formato esperado: vale la marca de reserva */ }
+    return `nombre:${proposalId}:${name}`;
+}
+
+// Al entrar con el PIN: si lo guardado con este número es de otro equipo (o no se
+// sabe de quién), se borra. El mismo equipo que vuelve a entrar lo conserva todo.
+export function alEntrarEquipo(sesion) {
+    const marca = marcaDe(sesion);
+    if (leer(claveMarca(sesion.id), null) !== marca) {
+        quitar(claveBorrador(sesion.id));
+        quitar(claveBandeja(sesion.id));
+    }
+    guardar(claveMarca(sesion.id), marca);
+}
+
+// Al abrir la app con una sesión ya guardada (por ejemplo, una anterior a esta marca):
+// lo que haya se queda a nombre de esa sesión, para que su equipo no lo pierda.
+export function adoptarLoGuardado(sesion) {
+    if (sesion && leer(claveMarca(sesion.id), null) === null) guardar(claveMarca(sesion.id), marcaDe(sesion));
 }
 
 export const leerBorrador = (equipoId) => leer(claveBorrador(equipoId), null);
@@ -85,4 +119,5 @@ export function pasarABorrador(equipoId, id) {
 export function vaciarLoDelEquipo(equipoId) {
     quitar(claveBorrador(equipoId));
     quitar(claveBandeja(equipoId));
+    quitar(claveMarca(equipoId));
 }

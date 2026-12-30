@@ -16,6 +16,7 @@ Además, en el mismo `localStorage`:
 | `idioma` | el idioma elegido en el selector | hasta que se cambie o se borren los datos del sitio |
 | `borrador_<equipo>` | la pregunta que un equipo está escribiendo, para no perderla si se recarga la página o se corta la red | hasta enviarla, vaciar el formulario o pulsar «Salir» |
 | `bandeja_<equipo>` | preguntas terminadas que no se pudieron enviar por falta de conexión | hasta que se envían solas al volver la red, se descartan o se pulsa «Salir» |
+| `marca_<equipo>` | una huella que distingue al equipo de otro que reciba después su mismo número; no es el PIN ni permite deducirlo. Con ella, al entrar con el PIN se borra el borrador y la bandeja que dejó otro equipo | hasta pulsar «Salir» |
 
 La app se puede instalar y abre sin conexión: para eso el navegador guarda una copia de
 **los ficheros de la app** (páginas, estilos, tipografía), nunca datos. Las respuestas del

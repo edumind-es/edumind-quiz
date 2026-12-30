@@ -48,8 +48,9 @@ a { color: var(--lm-mental-text); }
 .lm-btn:disabled, .lm-btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
 .lm-textarea { min-height: 5.5rem; resize: vertical; }
 
-.qz-peligro { color: var(--lm-fisico-text); border-color: var(--lm-fisico-text); }
-.qz-peligro:hover { color: var(--lm-fisico-text); border-color: var(--lm-fisico-text); background: var(--lm-paper-2); }
+/* Peligro (borrar, descartar): el color de «mal», no el de un mundo (la zona de equipo los cambia) */
+.qz-peligro { color: var(--qz-estado-mal); border-color: var(--qz-estado-mal); }
+.qz-peligro:hover { color: var(--qz-estado-mal); border-color: var(--qz-estado-mal); background: var(--lm-paper-2); }
 .qz-btn-peligro { background: var(--lm-fisico-deep); }
 .qz-confirmar { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .qz-confirmar__texto { font-size: .9rem; font-weight: 600; }
@@ -222,7 +223,7 @@ main:focus { outline: none; }
 /* Contraste de lo que no es texto (WCAG 1.4.11, mínimo 3:1), medido por cálculo:
    el filete claro del sistema (1,5:1) no basta para el borde de un campo o de un botón. */
 .lm-input, .lm-select, .lm-textarea, .lm-btn-ghost, .qz-avance, .lm-alumno .qz-opcion-juego { border-color: var(--lm-ink-2); }
-.qz-peligro { border-color: var(--lm-fisico-text); }
+.qz-peligro { border-color: var(--qz-estado-mal); }
 .lm-input::placeholder, .lm-textarea::placeholder { color: var(--lm-ink-2); opacity: 1; font-style: italic; }
 .qz-avance > i { background: var(--lm-emocional-deep); }
 [data-lm-theme="noche"] .qz-avance > i { background: var(--lm-emocional-text); }

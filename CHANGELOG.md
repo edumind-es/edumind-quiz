@@ -17,6 +17,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
   con los colores de los mundos y la zona de equipo los cambia. Ahora los estados tienen
   variables propias (`--qz-estado-bien`, `--qz-estado-mal`, `--qz-estado-pendiente`): verde,
   rojo y ámbar en la zona de equipo; la zona docente se ve igual que antes.
+- **Botones de peligro en la zona de equipo.** «Descartar» (en los envíos pendientes) se
+  veía como un botón cualquiera, con texto negro y borde gris, porque el estilo de los
+  botones de esa zona pesaba más que el de peligro; y este apuntaba a un color de mundo,
+  que allí es verde. Ahora `.qz-peligro` y `.qz-btn-peligro` usan `--qz-estado-mal`: rojo
+  en la zona de equipo (contraste medido 6,47:1; 5,30:1 al pasar el ratón). La zona docente
+  se ve igual que antes.
 
 ### Seguridad
 - **La sesión de un equipo borrado ya no vale para el equipo nuevo que recibe su número.**
@@ -26,6 +32,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
   Como consecuencia, «PIN nuevo» cierra además las sesiones abiertas con el PIN anterior.
 - **Lo mismo para la sesión de una cuenta docente borrada**: además del número se comprueba
   el nombre de usuario que va firmado en la sesión.
+- **El borrador y los envíos pendientes de un equipo borrado ya no pasan al equipo nuevo
+  que recibe su número.** Se guardaban en el navegador solo por número de equipo
+  (`borrador_<equipo>`, `bandeja_<equipo>`): en un ordenador donde no se pulsó «Salir», el
+  equipo nuevo veía la pregunta a medio escribir del anterior y, al volver la red, enviaba
+  como suyas sus preguntas pendientes. Ahora el navegador guarda al lado una marca del
+  equipo real (`marca_<equipo>`, la huella del PIN que va firmada en la sesión) y, al entrar
+  con el PIN, borra lo que no sea de ese equipo. El mismo equipo que recarga o vuelve a
+  entrar lo conserva todo. Como consecuencia, tras «PIN nuevo» el equipo empieza sin
+  borrador ni pendientes en ese navegador. Prueba: `e2e/herencia.cjs`.
 
 ### Al actualizar
 - Sin cambios en la base de datos. Las sesiones de equipo abiertas dejan de valer: los
