@@ -11,6 +11,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 - **El frontend de la imagen Docker se compila con Node 26** (antes 22). El lint, la
   comprobación de traducciones, la compilación y `npm audit` del CI usan esa misma versión.
 
+### Corregido
+- **Colores de estado en la zona de equipo.** «Devuelta» y «Error» salían en verde,
+  «Aprobada» y «Correcta» en ámbar y «Pendiente» en rosa, porque los estados se pintaban
+  con los colores de los mundos y la zona de equipo los cambia. Ahora los estados tienen
+  variables propias (`--qz-estado-bien`, `--qz-estado-mal`, `--qz-estado-pendiente`): verde,
+  rojo y ámbar en la zona de equipo; la zona docente se ve igual que antes.
+
 ### Seguridad
 - **La sesión de un equipo borrado ya no vale para el equipo nuevo que recibe su número.**
   Al borrar un aula, una partida o un equipo, SQLite reutiliza los números, y la sesión
