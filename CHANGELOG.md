@@ -12,6 +12,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
   comprobación de traducciones, la compilación y `npm audit` del CI usan esa misma versión.
 
 ### Corregido
+- **Nombres de área largos en el tablero.** En las casillas, una palabra que no cabía se
+  partía por cualquier letra («Alimentació / n y descanso»). Ahora el nombre parte por
+  palabras y, si una palabra no cabe, la letra de esa casilla encoge lo justo para que quepa
+  entera. Si aun así no cabe (palabras de unas 16 letras o más), parte por sílabas con guion
+  según el idioma de la página, en los navegadores que lo admiten. Vale para el tablero del
+  equipo y para el del docente.
 - **Colores de estado en la zona de equipo.** «Devuelta» y «Error» salían en verde,
   «Aprobada» y «Correcta» en ámbar y «Pendiente» en rosa, porque los estados se pintaban
   con los colores de los mundos y la zona de equipo los cambia. Ahora los estados tienen

@@ -263,7 +263,14 @@ a.lm-btn, a.lm-btn-ghost, .qz-barra__marca, a.qz-fila__titulo { text-decoration:
 .qz-casilla[data-especial="interior"] { --c: var(--lm-interior); border-width: 2px; border-top-width: 6px; border-color: var(--c); }
 .qz-casilla[data-tipo="start"], .qz-casilla[data-tipo="goal"] { --c: var(--lm-ink); border-color: var(--lm-ink); }
 .qz-casilla__num { font-family: var(--lm-mono, monospace); font-size: .72rem; color: var(--lm-ink-2); }
-.qz-casilla__nombre { font-weight: 700; color: var(--lm-ink); overflow-wrap: anywhere; }
+/* El nombre parte por palabras. Si una palabra no cabe en la casilla, la letra encoge lo justo
+   para que quepa (--letras: letras de la palabra más larga; --qz-ancho-letra: ancho medio de una
+   letra en em). Por debajo del mínimo legible, parte por sílabas con guion según el idioma de la página. */
+.qz-casilla { container-type: inline-size; }
+.qz-casilla__nombre {
+  font-weight: 700; color: var(--lm-ink); overflow-wrap: break-word; hyphens: auto;
+  font-size: clamp(.6rem, calc(100cqi / var(--letras, 1) / var(--qz-ancho-letra, .7)), 1em);
+}
 .qz-casilla__fichas { display: flex; flex-wrap: wrap; gap: .2rem; margin-top: auto; }
 .qz-ficha {
   display: inline-grid; place-items: center; min-width: 1.7rem; height: 1.7rem; padding: 0 .25rem;

@@ -269,6 +269,8 @@
 /* ---- Tablero (equipo): mismo camino, con el lenguaje del alumnado ---- */
 .qz-app--alumno .qz-camino { grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: .5rem; }
 .qz-app--alumno .qz-casilla { border-radius: 12px; background: var(--ea-card); box-shadow: var(--ea-sombra); min-height: 5rem; }
+/* La letra del alumnado es más estrecha que la de la zona docente */
+.qz-app--alumno .qz-casilla__nombre { --qz-ancho-letra: .57; }
 .qz-app--alumno .qz-ficha { border-radius: 999px; }
 .qz-app--alumno .qz-resultado-tablero { border-radius: 14px; background: var(--ea-card); }
 .ea-tablero-avance { font-weight: 700; margin: .3rem 0; }
