@@ -64,7 +64,7 @@ Las traducciones al galego, inglés, catalán y euskera se hicieron con asistenc
 
 - Logotipo (`frontend/public/logo.png`, también favicon, y los iconos
   `icono-192.png` e `icono-512.png` derivados de él): Luis Vilela Acuña · EDUmind®.
-  Marca registrada: **no se ceden con el código** (ver [TRADEMARKS.md](TRADEMARKS.md) y
+  Marca registrada: se pueden compartir gratis con la app sin modificar (ver [TRADEMARKS.md](TRADEMARKS.md) y
   `LICENSES/LicenseRef-EDUmind-Marca.txt`).
 - Sistema visual Lámina (`frontend/public/vendor/lamina-v1.css`, vendorizado de
   edumind.es): Luis Vilela Acuña. Se distribuye con la licencia del código.
