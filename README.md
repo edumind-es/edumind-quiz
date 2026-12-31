@@ -1,24 +1,83 @@
-# EDUmind Quiz
+# Quiz EDUmind
 
-Quiz educativo del ecosistema EDUmind en el que **el alumnado escribe las preguntas**:
-por equipos, proponen preguntas de opción múltiple por áreas; el docente las aprueba, las
-devuelve con un comentario o las rechaza; y cuando cada área alcanza el mínimo, los
-equipos juegan rondas corregidas en el servidor.
+[![Quiz EDUmind. Ellos preguntan. Tú das el visto bueno.](docs/capturas/portada.jpg)](https://quiz.edumind.es)
 
-> Formular una buena pregunta exige más comprensión que contestarla.
+Un juego de preguntas en el que las preguntas las escribe el alumnado, por equipos.
+Tú las revisas y después juegan con ellas. Es gratis y se abre en el navegador.
 
-**Privacidad primero:** no pide ningún dato del alumnado, no usa analítica y no carga nada
-de terceros. **En tu servidor:** se instala con una orden y los datos se quedan en el
-centro. **Software libre:** AGPL-3.0-or-later o EUPL-1.2.
+**[Abrir Quiz](https://quiz.edumind.es)** · [Tus datos](#dónde-están-los-datos) · [Escribir a Luis](mailto:contacto@edumind.es)
 
-Versión del código: 1.5.1 · [Cambios](CHANGELOG.md) · [Instalar](docs/INSTALACION.md) ·
-[Decisiones](DECISIONES.md) · [Privacidad](PRIVACY.md) · [Colaborar](CONTRIBUTING.md)
+## Escribir, revisar y jugar
 
-Instancia del autor: <https://quiz.edumind.es> (puede ir por detrás de este repositorio).
-Backend FastAPI (Python) + frontend React (Vite). Este repositorio no contiene secretos,
-bases de datos ni configuración de ningún servidor.
+![Un equipo escribe una pregunta, el docente la aprueba y otro equipo juega](docs/capturas/escribir-aprobar-jugar.gif)
 
-## Qué hace, qué guarda y con qué se comunica
+Un equipo escribe una pregunta y explica la respuesta. Tú la apruebas, y otro equipo juega.
+En la imagen va acelerado.
+
+## Así es por dentro
+
+| | |
+|---|---|
+| [![Formulario con una pregunta y cuatro respuestas](docs/capturas/escribir.png)](docs/capturas/escribir.png)<br>**Escriben**<br>La pregunta, las respuestas y por qué es esa. | [![Pregunta pendiente con los botones aprobar, devolver y rechazar](docs/capturas/revisar.png)](docs/capturas/revisar.png)<br>**Revisas**<br>Apruebas, rechazas o devuelves con un comentario. |
+| [![Pregunta con cuatro respuestas y tres niveles de seguridad](docs/capturas/jugar.png)](docs/capturas/jugar.png)<br>**Juegan**<br>Antes de responder, dicen si están seguros. | [![Respuesta correcta con su explicación](docs/capturas/porque.png)](docs/capturas/porque.png)<br>**Entienden por qué**<br>Leen la explicación del equipo que la escribió. |
+| [![Tablero de treinta casillas con cuatro fichas](docs/capturas/tablero.png)](docs/capturas/tablero.png)<br>**Tablero**<br>Avanzan al acertar, compitiendo o todos juntos. | [![Marcador con cuatro equipos](docs/capturas/marcador.png)](docs/capturas/marcador.png)<br>**Marcador**<br>Para proyectarlo mientras juegan. |
+
+Los nombres y los datos de las capturas son inventados.
+
+## Qué más hace
+
+- **Partida Express**: cargas o escribes unas preguntas y juegas proyectando, sin crear cuenta.
+- **Cada equipo entra con un PIN.** El alumnado no necesita cuenta ni correo.
+- **Guarda lo que están escribiendo** si se corta la conexión, y lo envía cuando vuelve.
+- **Está en castellano, gallego e inglés.** El catalán y el euskera están sin revisar por una persona hablante.
+- **Te llevas tus preguntas** en un archivo y puedes usar las de otro centro.
+
+## Antes de usarlo en clase
+
+No consta que se haya usado todavía con alumnado real. Haz antes una prueba con dos dispositivos.
+
+Escribir preguntas lleva tiempo: cuenta con una sesión para escribir y otra para jugar. Pide que no pongan nombres ni datos de personas en las preguntas.
+
+## Dónde están los datos
+
+Hay dos formas de usarlo:
+
+- **Partida Express**: todo ocurre en tu navegador y no se envía nada. Al cerrar la pestaña, se pierde.
+- **Con cuenta de docente**: se guarda en el servidor de quien ofrece Quiz. En quiz.edumind.es, ese servidor es el del autor. Guarda tu usuario, tu contraseña cifrada y tu correo si lo pones, los equipos con su PIN, las preguntas y las partidas jugadas. No pide el nombre de ningún alumno.
+
+El riesgo es que lo que se escriba en una pregunta llega al servidor: **si alguien pone el nombre de un compañero, queda guardado** hasta que lo borres.
+
+**Las partidas que no archives se borran solas el 31 de agosto.** Descárgalas antes si quieres conservarlas. No hay estadísticas de uso ni anuncios. El detalle está en [Privacidad](PRIVACY.md).
+
+## ¿Qué necesitas?
+
+| Tu caso | Ve aquí |
+|---|---|
+| Quiero probarlo ahora | [Abre Quiz](https://quiz.edumind.es) y elige «Partida Express» |
+| Quiero que escriban ellos | Entra como docente, crea tu cuenta y después los equipos |
+| Solo tengo un proyector | «Partida Express»: proyectas y contestan en voz alta |
+| Quiero los datos en mi centro | [Cómo instalarlo](docs/INSTALACION.md), para quien lleva la informática |
+| Tengo que explicarlo en el centro | [Privacidad](PRIVACY.md) |
+| Algo falla o no se entiende | [Cuéntalo aquí](https://github.com/edumind-es/edumind-quiz/issues), sin datos de alumnado |
+
+## ¿Puedo usarlo y cambiarlo?
+
+Sí. Puedes usarlo, copiarlo, cambiarlo y compartirlo. Si publicas una versión tuya, comparte también su código con la misma libertad. La licencia es doble, AGPL-3.0 o posterior o EUPL-1.2, [a tu elección](LICENSE).
+
+El nombre y el logo EDUmind® son una marca registrada: [qué puedes hacer con ellos](TRADEMARKS.md).
+
+Quiz es un proyecto personal, no un producto oficial de ninguna administración.
+
+**EDUmind® · Luis Vilela Acuña**
+
+<details>
+<summary><b>Para quien programa</b></summary>
+
+Versión del código: 1.5.1 · [Cambios](CHANGELOG.md) · [Instalar](docs/INSTALACION.md) · [Decisiones](DECISIONES.md) · [Privacidad](PRIVACY.md) · [Colaborar](CONTRIBUTING.md)
+
+Backend FastAPI (Python) y frontend React (Vite). Este repositorio no contiene secretos, bases de datos ni configuración de ningún servidor.
+
+### Qué hace, qué guarda y con qué se comunica
 
 **Tres papeles.**
 - *Docente*: entra con usuario y contraseña. Desde su panel crea aulas y, en cada aula,
@@ -75,7 +134,7 @@ bloquea nuevos intentos hasta que pase ese tiempo. El backend **no arranca** sin
 `SECRET_KEY` propia de al menos 32 caracteres. La sesión del docente dura 12 horas y la
 del equipo 8 (configurable); al caducar, la app vuelve a la pantalla de entrada con un aviso.
 
-## Instalarla en tu centro
+### Instalarla en tu centro
 
 Un solo contenedor, un solo puerto y los datos en tu servidor:
 
@@ -92,7 +151,7 @@ navegador en `http://127.0.0.1:8080`. No hay que editar ningún fichero para pro
 Guía completa (red del centro, HTTPS con Caddy o nginx, sin Docker, actualizar, copias):
 **[docs/INSTALACION.md](docs/INSTALACION.md)**.
 
-## Desarrollo
+### Desarrollo
 
 ```bash
 # Backend
@@ -114,7 +173,7 @@ Si existe `frontend/dist`, el backend lo sirve él mismo: la app entera queda en
 puerto (así funciona la imagen Docker). En quiz.edumind.es el frontend compilado lo sirve
 nginx y `/api` se redirige al backend (puerto 8003); las dos formas valen.
 
-## Cómo modificarlo
+### Cómo modificarlo
 
 - **Opciones por pregunta, mínimo por área y preguntas por ronda**: se eligen al crear cada
   partida desde el panel. Sus límites (2-6, 1-50, 1-50) están en
@@ -146,7 +205,7 @@ nginx y `/api` se redirige al backend (puerto 8003); las dos formas valen.
   borra ambos y la app usará la fuente del sistema.
 - **Servicios opcionales**: no hay ninguno; la app no usa analítica ni servicios externos.
 
-## Prueba de extremo a extremo
+### Prueba de extremo a extremo
 
 `e2e/flujo.cjs` recorre en un navegador real todo el uso: el docente crea aula, partida,
 área y equipos; un equipo escribe y corrige preguntas; el docente revisa; otro equipo
@@ -168,7 +227,7 @@ su borrador ni sus envíos pendientes, y que el mismo equipo sí los conserva:
 PW=/ruta/a/node_modules/playwright BASE=http://127.0.0.1:5173 node e2e/herencia.cjs
 ```
 
-## Hecho con IA
+### Hecho con IA
 
 Este recurso se ha desarrollado con vibe coding con asistencia de IA (Claude Code y
 ChatGPT). Lo que ha comprobado el autor:
@@ -214,7 +273,7 @@ ChatGPT). Lo que ha comprobado el autor:
 
 Política de IA de EDUmind: <https://edumind.es/es/legal/ia>.
 
-## Colaborar
+### Colaborar
 
 Se puede colaborar **sin programar**: contar cómo te ha ido en clase, reportar un fallo, revisar los textos o traducir. Todo el proyecto está en español. Empieza por [CONTRIBUTING.md](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md).
 
@@ -222,10 +281,8 @@ Se puede colaborar **sin programar**: contar cómo te ha ido en clase, reportar 
 
 Decisiones de diseño y su porqué: [DECISIONES.md](DECISIONES.md). Créditos del material ajeno: [CREDITS.md](CREDITS.md).
 
-## Licencia
+### Licencia
 
-Licencia doble **AGPL-3.0-or-later** *o* **EUPL-1.2**, a elección de quien la reutilice. Ver [LICENSE](LICENSE) y [NOTICE](NOTICE).
+Licencia doble **AGPL-3.0-or-later** *o* **EUPL-1.2**. Ver [LICENSE](LICENSE) y [NOTICE](NOTICE). El material ajeno está acreditado en [CREDITS.md](CREDITS.md).
 
-EDUmind® es marca registrada en España (OEPM). El código es libre; la marca y los logotipos no se ceden con él — ver [TRADEMARKS.md](TRADEMARKS.md).
-
-Por **Luis Vilela Acuña** — maestro de Educación Física.
+</details>
