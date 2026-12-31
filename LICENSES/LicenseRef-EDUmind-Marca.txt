@@ -7,8 +7,9 @@ NO se distribuyen bajo la licencia del código (AGPL-3.0-or-later o EUPL-1.2).
 Se incluyen en este repositorio para que la aplicación funcione tal como se
 publica.
 
-Se permite: usarlos sin modificar dentro de una instalación de EDUmind Quiz y
-hacer referencias descriptivas al proyecto.
+Se permite, sin pedir nada: usar EDUmind Quiz sin modificar y compartirlo
+gratis con su nombre y su logo, y hacer referencias descriptivas al proyecto.
+El uso comercial del nombre o del logo necesita permiso.
 
 No se permite: usarlos de un modo que sugiera respaldo, origen oficial,
 afiliación o patrocinio, ni en productos derivados que se presenten con otro
