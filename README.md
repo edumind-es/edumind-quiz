@@ -64,7 +64,7 @@ El riesgo es que lo que se escriba en una pregunta llega al servidor: **si algui
 
 Sí. Puedes usarlo, copiarlo, cambiarlo y compartirlo. Si publicas una versión tuya, comparte también su código con la misma libertad. La licencia es doble, AGPL-3.0 o posterior o EUPL-1.2, [a tu elección](LICENSE).
 
-El nombre y el logo EDUmind® son una marca registrada: [qué puedes hacer con ellos](TRADEMARKS.md).
+EDUmind® es marca registrada. Puedes usar la app y compartirla gratis con su nombre y su logo, sin pedir permiso. Si publicas una versión modificada, ponle otro nombre y otro logo. Para usar la marca con fines comerciales, [pide permiso](TRADEMARKS.md).
 
 Quiz es un proyecto personal, no un producto oficial de ninguna administración.
 
