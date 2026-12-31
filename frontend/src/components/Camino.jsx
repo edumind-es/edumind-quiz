@@ -11,6 +11,12 @@ function iniciales(nombre) {
 // Mundo de cada casilla especial (docs/DISENO_JUEGO.md, 5.4)
 const MUNDO_ESPECIAL = { duel: 'fisico', rebound: 'mental', help: 'social', explain: 'emocional', pause: 'interior' };
 
+// Letras de la palabra más larga de un nombre. La hoja de estilos la usa para encoger
+// la letra de la casilla lo justo para que esa palabra quepa entera en una línea.
+function letrasPalabraMasLarga(nombre) {
+    return Math.max(1, ...String(nombre).split(/[\s-]+/).map((p) => [...p].length));
+}
+
 // El camino del tablero: salida, casillas y meta, con las fichas encima.
 // Se lee en orden (es una lista numerada) y cada casilla dice qué es y quién está.
 export default function Camino({ tablero, propio = null }) {
@@ -26,7 +32,7 @@ export default function Camino({ tablero, propio = null }) {
                         data-mundo={c.type === 'area' ? (c.area_id ?? 0) % 5 : undefined}
                         data-especial={MUNDO_ESPECIAL[c.type]}>
                         <span className="qz-casilla__num" aria-hidden="true">{c.type === 'start' ? '' : c.type === 'goal' ? '★' : i}</span>
-                        <span className="qz-casilla__nombre">{nombre}</span>
+                        <span className="qz-casilla__nombre" style={{ '--letras': letrasPalabraMasLarga(nombre) }}>{nombre}</span>
                         {fichas.length > 0 && (
                             <span className="qz-casilla__fichas">
                                 {fichas.map((f) => (
